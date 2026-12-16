@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<class id="25dbac93-94f1-4330-9f36-4fd3d3bb19a0" type="Diagram" typeId="4d66fecd-e9b8-436f-aa50-c59040ad0879">
+  <name>Default Diagram</name>
+  <display>Default Diagram</display>
+  <isAbstract>false</isAbstract>
+  <genericTypes />
+  <isMapped>false</isMapped>
+  <parentFolderId>6ae69b27-e77c-4f2a-b042-c93e563003b7</parentFolderId>
+  <packageId>6ae69b27-e77c-4f2a-b042-c93e563003b7</packageId>
+  <packageName>PrivaateEnterPrice.GigGuide</packageName>
+  <diagram>
+    <targetPackageId>6ae69b27-e77c-4f2a-b042-c93e563003b7</targetPackageId>
+  </diagram>
+  <stereotypes>
+    <stereotype stereotypeDefinitionId="dfd05ebf-191e-4a44-a97b-0748916f6654" name="Prefix Setting">
+      <addedByDefault>true</addedByDefault>
+      <definitionPackageName>Boxfusion.Modules.Domain</definitionPackageName>
+      <definitionPackageId>adb17c92-23cd-47f7-beeb-99512b09467b</definitionPackageId>
+      <properties>
+        <property name="46e14c52-85ab-4da6-959d-2a0163a778ea" display="Table Prefix" isActive="true" />
+      </properties>
+    </stereotype>
+  </stereotypes>
+  <metadata />
+  <childElements />
+</class>
