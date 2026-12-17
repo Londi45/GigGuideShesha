@@ -19,3 +19,4 @@ Logs
 **/App_Data/ElmahLogs/
 **/App_Data/Logs/
 src/PrivaateEnterPrice.GigGuide.Web.Core/PrivaateEnterPrice.GigGuide.Web.Core.xml
+**/App_Data/Upload/
