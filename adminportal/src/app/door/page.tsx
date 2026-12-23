@@ -4,7 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useHttpClient, withAuth } from '@shesha-io/reactjs';
-import { URL_EVENTS_PAGE, URL_EVENT_DETAILS_PAGE } from '@/routes';
+import { useAccess } from '@/components/backstage/access';
+import { URL_BACKSTAGE_DOOR_PAGE, URL_BACKSTAGE_GIG_PAGE, URL_EVENTS_PAGE, URL_EVENT_DETAILS_PAGE } from '@/routes';
 import styles from '@/components/door/door.module.css';
 
 const SERVICE = '/api/services/GigGuide/Door';
@@ -33,6 +34,7 @@ const messageOf = (error: any) => error?.response?.data?.error?.message;
 /** For the phone at the door. Several phones can count the same event; each one catches up every few seconds. */
 const DoorPage = () => {
   const http = useHttpClient();
+  const isAdmin = useAccess().access?.isAdmin;
   const eventId = useSearchParams().get('eventId');
   const [count, setCount] = useState<DoorCount>();
   const [problem, setProblem] = useState<string>();
@@ -75,7 +77,7 @@ const DoorPage = () => {
     return (
       <main className={styles.page}>
         <p>Open the door count from an event.</p>
-        <Link href={URL_EVENTS_PAGE}>Go to events</Link>
+        <Link href={isAdmin ? URL_EVENTS_PAGE : URL_BACKSTAGE_DOOR_PAGE}>Go to events</Link>
       </main>
     );
 
@@ -85,7 +87,7 @@ const DoorPage = () => {
   return (
     <main className={`${styles.page} ${full ? styles.full : ''}`}>
       <header className={styles.header}>
-        <Link href={`${URL_EVENT_DETAILS_PAGE}?id=${eventId}`}>Back to event</Link>
+        <Link href={isAdmin ? `${URL_EVENT_DETAILS_PAGE}?id=${eventId}` : `${URL_BACKSTAGE_GIG_PAGE}/${eventId}`}>Back to event</Link>
         <h1>{count?.eventName ?? 'Door'}</h1>
       </header>
 

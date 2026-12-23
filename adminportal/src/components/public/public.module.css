@@ -1,134 +1,244 @@
+/* Everything a customer sees: deep indigo, like a club before the lights come up. */
 .site {
+  --night: #14103c;
+  --raised: #1f1a57;
+  --hair: rgba(178, 170, 255, 0.2);
+  --text: #f3f1ff;
+  --soft: #b3addf;
+  --ultra: #6c5cff;
+  --lamp: #ffc27a;
+
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
-  background: var(--gg-ground);
-  font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  overflow-x: clip;
+  container-type: inline-size;
+  color: var(--text);
+  background: var(--night);
+  color-scheme: dark;
   font-size: 16px;
   line-height: 1.5;
 }
 
-.site,
-.site * {
+.site *,
+.site *::before,
+.site *::after {
   box-sizing: border-box;
 }
 
-.site a {
-  text-decoration: none;
-  color: var(--gg-primary);
-}
-
 .site h1,
-.site h2 {
+.site h2,
+.site p,
+.site ul,
+.site dl,
+.site dd {
   margin: 0;
-  line-height: 1.1;
-}
-
-.site p {
-  margin: 0;
+  padding: 0;
 }
 
 .site ul {
-  margin: 0;
-  padding: 0;
   list-style: none;
 }
 
-.header {
+.site a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site p a,
+.site .footer a {
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-underline-offset: 4px;
+}
+
+.site p a:hover,
+.site .footer a:hover {
+  text-decoration-color: currentColor;
+}
+
+.site :focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 3px;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.header,
+.footer {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 32px;
-  padding: 16px max(20px, calc((100% - 1080px) / 2));
-  background: var(--gg-primary-deep);
+  align-items: center;
+  gap: 16px 32px;
+  /* On wide screens, in line with the content below */
+  padding: 20px max(var(--gutter), calc((100cqw - 1560px) / 2 + var(--gutter)));
 }
 
-.site .header a {
-  color: #ffffff;
-}
-
-.brand {
-  font-family: var(--gg-display), 'Inter Variable', sans-serif;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.site,
+.header,
+.main,
+.footer {
+  --gutter: clamp(20px, 4vw, 64px);
 }
 
 .nav {
   display: flex;
-  gap: 24px;
+  gap: 28px;
+  margin-left: auto;
 }
 
 .nav a {
-  padding: 8px 0;
-  border-bottom: 3px solid transparent;
+  padding: 6px 0;
+  color: var(--soft);
 }
 
 .nav a:hover,
-.nav a[aria-current] {
-  border-color: #ffffff;
+.nav a[aria-current='page'] {
+  color: var(--text);
+}
+
+.nav a[aria-current='page'] {
+  box-shadow: 0 2px 0 var(--ultra);
 }
 
 .main {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  display: grid;
+  align-content: start;
+  gap: 32px;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1560px;
   margin: 0 auto;
-  padding: 24px 20px 64px;
+  padding: 8px var(--gutter) 96px;
 }
 
 .footer {
-  display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
-  padding: 20px max(20px, calc((100% - 1080px) / 2));
-  border-top: 1px solid var(--gg-line);
+  padding-top: 32px;
+  padding-bottom: 32px;
+  color: var(--soft);
+  border-top: 1px solid var(--hair);
 }
 
-.hero {
-  display: flex;
-  align-items: center;
-  height: 256px;
-  padding: 0 40px 32px;
-  color: #ffffff;
-  background: #4b46e0 url('/images/gig-band.svg') right bottom / cover no-repeat;
-  border-radius: 4px;
-}
-
-.hero h1 {
-  max-width: 6em;
-  font-size: 52px;
-  letter-spacing: -0.02em;
+.pageTitle,
+.clubCover h1,
+.gigAbout h1,
+.next h2 {
+  font-stretch: 118%;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .pageTitle {
-  font-size: 40px;
-  letter-spacing: -0.02em;
+  padding-top: 24px;
+  font-size: clamp(38px, 5.4vw, 76px);
 }
 
 .lead {
+  max-width: 56ch;
   font-size: 18px;
+  color: var(--soft);
 }
 
 .muted {
-  display: block;
-  color: var(--gg-muted);
-  font-size: 15px;
+  color: var(--soft);
 }
 
 .live {
-  color: var(--gg-pink);
+  color: var(--lamp);
 }
 
-/* Search and filters */
+/* The next gig opens the page. It runs to both edges of the screen. */
+.next,
+.clubCover {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  margin: 0 calc(50% - 50cqw);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.next {
+  min-height: clamp(400px, 62vh, 660px);
+}
+
+.nextArt {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.next::after,
+.clubCover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, var(--night) 2%, rgba(20, 16, 60, 0.72) 32%, rgba(20, 16, 60, 0) 78%);
+}
+
+.nextText {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 40px;
+}
+
+.next h2 {
+  max-width: 14em;
+  font-size: clamp(46px, 9.4vw, 148px);
+}
+
+/* The whole picture opens the gig */
+.next h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.next p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 28px;
+  font-size: clamp(17px, 1.5vw, 21px);
+}
+
+.next strong {
+  font-weight: 600;
+}
+
+.nextArtists {
+  max-width: 40em;
+  font-size: clamp(19px, 1.9vw, 27px);
+  font-weight: 560;
+}
+
+.next .primary {
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+}
+
+/* Search and filters: one bar */
 .filters {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 16px;
+  gap: 16px 20px;
 }
 
 .filters label > span,
@@ -136,33 +246,37 @@
 .join label > span {
   display: block;
   padding: 0;
-  margin-bottom: 4px;
-  font-size: 15px;
-  color: var(--gg-muted);
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--soft);
 }
 
 .filters input,
 .filters select,
 .join input {
   width: 100%;
-  height: 44px;
-  padding: 0 12px;
-  border: 1px solid #a5a2c4;
-  border-radius: 4px;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
   font: inherit;
-  color: var(--gg-ink);
-  background: var(--gg-surface);
+  color: var(--text);
+  background-color: var(--raised);
+  transition: border-color 0.15s;
 }
 
-.filters input:focus-visible,
-.filters select:focus-visible,
-.join input:focus-visible {
-  outline: 2px solid var(--gg-primary);
-  outline-offset: 1px;
+.filters select {
+  min-width: 132px;
+}
+
+.filters input:hover,
+.filters select:hover,
+.join input:hover {
+  border-color: var(--hair);
 }
 
 .searchField {
-  flex: 1 1 240px;
+  flex: 1 1 260px;
 }
 
 .when {
@@ -180,20 +294,30 @@
 }
 
 .when button {
-  height: 44px;
-  padding: 0 14px;
-  margin-left: -1px;
-  border: 1px solid #a5a2c4;
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
   font: inherit;
-  color: var(--gg-ink);
-  background: var(--gg-surface);
+  color: var(--soft);
+  background: var(--raised);
   cursor: pointer;
 }
 
+.when button:first-of-type {
+  border-radius: 6px 0 0 6px;
+}
+
+.when button:last-of-type {
+  border-radius: 0 6px 6px 0;
+}
+
+.when button:hover {
+  color: var(--text);
+}
+
 .when button[aria-pressed='true'] {
-  color: #ffffff;
-  background: var(--gg-primary);
-  border-color: var(--gg-primary);
+  color: var(--night);
+  background: var(--text);
 }
 
 .primary,
@@ -202,18 +326,23 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 20px;
-  border: 1px solid var(--gg-primary);
-  border-radius: 4px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 6px;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
 }
 
 .site .primary {
   color: #ffffff;
-  background: var(--gg-primary);
+  background: #5d4cf5;
+}
+
+.site .primary:hover:not(:disabled) {
+  background: #7464ff;
 }
 
 .primary:disabled {
@@ -223,12 +352,18 @@
 
 .secondary,
 .more {
-  color: var(--gg-primary);
+  color: var(--text);
   background: transparent;
+  border-color: var(--hair);
+}
+
+.secondary:hover,
+.more:hover {
+  border-color: var(--soft);
 }
 
 .more {
-  align-self: center;
+  justify-self: center;
 }
 
 .notice {
@@ -237,125 +372,406 @@
   align-items: center;
   gap: 12px 20px;
   padding: 20px 24px;
-  background: var(--gg-surface);
-  border-radius: 4px;
+  background: var(--raised);
+  border-radius: 6px;
 }
 
 .loading {
   padding: 24px 0;
-  color: var(--gg-muted);
+  color: var(--soft);
 }
 
-/* Gigs as tickets */
-.tickets {
-  background: var(--gg-surface);
-  border-radius: 4px;
+/* The wall of posters */
+.details h2,
+.gigAbout h2 {
+  font-size: 24px;
+  font-stretch: 112%;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
-.tickets li + li {
-  border-top: 1px solid var(--gg-line);
-}
-
-.site .ticket {
+.posters {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr) auto;
-  align-items: center;
-  color: var(--gg-ink);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 40px 24px;
 }
 
-.ticket:hover {
-  background: #f8f8fe;
+.card {
+  display: grid;
+  gap: 2px;
 }
 
-.stub {
-  align-self: stretch;
+.poster {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 16px 0 16px 24px;
-  border-right: 2px dashed var(--gg-line);
-  font-size: 14px;
-  color: var(--gg-primary);
+  align-items: flex-end;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 4px;
+  container-type: inline-size;
+  isolation: isolate;
 }
 
-.onNow .stub,
-.onNow .ticketFacts strong {
-  color: var(--gg-pink);
+.poster img,
+.poster svg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.day {
-  font-family: var(--gg-display), 'Inter Variable', sans-serif;
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1;
+.card:hover .poster img,
+.card:hover .poster svg {
+  transform: scale(1.045);
 }
 
-.ticketBody {
-  min-width: 0;
-  padding: 16px 24px;
+.poster::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgba(14, 10, 46, 0.86), rgba(14, 10, 46, 0) 62%);
 }
 
-.ticketName {
-  display: block;
-  font-family: var(--gg-display), 'Inter Variable', sans-serif;
-  font-size: 21px;
+.posterName {
+  padding: 7cqw;
+  font-stretch: 114%;
+  font-weight: 660;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.cardLine {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.cardLine strong {
   font-weight: 600;
-  line-height: 1.25;
+}
+
+.cardArtists {
+  font-weight: 560;
   overflow-wrap: anywhere;
 }
 
-.ticketFacts {
-  padding-right: 24px;
-  text-align: right;
+.cardClub {
+  overflow-wrap: anywhere;
 }
 
-/* Clubs */
-.clubs {
+.cardDistance {
+  color: #a99eff;
+}
+
+/* One gig */
+.gig {
   display: grid;
-  gap: 12px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 32px clamp(32px, 5vw, 96px);
+  align-items: start;
+  padding-top: 16px;
+}
+
+.posterLarge {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 48px);
+  margin: 0;
+}
+
+.gigAbout {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding-top: 8px;
+}
+
+.gigAbout > * {
+  max-width: 100%;
+}
+
+.gigAbout h1 {
+  margin-bottom: 10px;
+  font-size: clamp(42px, 6vw, 92px);
+}
+
+.gigAbout h2 {
+  margin-top: 28px;
+}
+
+.gigWhen {
+  font-size: 21px;
+  font-weight: 560;
+}
+
+.gigWhere {
+  font-size: 18px;
+  color: var(--soft);
+}
+
+.gigAbout .primary {
+  margin: 10px 0;
+}
+
+.gigAbout .prices {
+  width: 100%;
+  max-width: 560px;
+}
+
+.description {
+  max-width: 62ch;
+  font-size: 18px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 48px;
+  margin: 8px 0;
+}
+
+.facts dt {
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.facts dd {
+  font-size: 18px;
+  font-weight: 560;
+}
+
+.prices li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--hair);
+}
+
+.prices li > span > span {
+  display: block;
+}
+
+.prices strong {
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Who performs: the headliners large, the others in the order they play */
+.lineUp {
+  display: grid;
+  width: 100%;
+  max-width: 560px;
+}
+
+.lineUp li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hair);
+  font-size: 19px;
+  font-weight: 560;
+}
+
+.lineUp .headliner {
+  font-size: clamp(27px, 3.2vw, 42px);
+  font-stretch: 116%;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.lineUp a {
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.lineUp a:hover {
+  text-decoration-color: currentColor;
+}
+
+.lineUp time {
+  flex: none;
+  font-size: 18px;
+  font-stretch: 100%;
+  font-weight: 560;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+
+/* The mix of people the club plans */
+.crowd {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+}
+
+.bar span {
+  min-width: 0;
+  background: #4f8cff;
+}
+
+.bar span:first-child {
+  border-radius: 5px 0 0 5px;
+}
+
+.bar span:last-child {
+  border-radius: 0 5px 5px 0;
+}
+
+.bar .women {
+  background: #c06bff;
+}
+
+.crowdLabels {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.passed {
+  color: var(--soft);
+}
+
+.passed strong {
+  font-weight: 400;
+}
+
+/* One club */
+.clubCover {
+  min-height: clamp(260px, 42vh, 440px);
+  grid-column: 1 / -1;
+}
+
+.clubCover h1 {
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 32px;
+  font-size: clamp(42px, 8vw, 124px);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 32px clamp(32px, 5vw, 96px);
+  align-items: start;
+}
+
+.details > div {
+  display: grid;
+  gap: 20px;
+}
+
+.details h2 {
+  margin-top: 16px;
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.panel .primary {
+  margin: 6px 0;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+/* The list of clubs */
+.clubs {
+  border-bottom: 1px solid var(--hair);
 }
 
 .clubs > li {
-  background: var(--gg-surface);
-  border-radius: 4px;
+  border-top: 1px solid var(--hair);
 }
 
 .site .club {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
-  padding: 16px 24px 16px 16px;
-  color: var(--gg-ink);
-}
-
-.club:hover .ticketName {
-  color: var(--gg-primary);
+  gap: 20px;
+  padding: 18px 0;
 }
 
 .logo {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 4px;
   object-fit: cover;
-  font-family: var(--gg-display), 'Inter Variable', sans-serif;
-  font-size: 26px;
-  font-weight: 700;
-  color: #ffffff;
-  background: var(--gg-primary);
+}
+
+.logo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.logo b {
+  position: relative;
+  font-size: 30px;
+  font-stretch: 116%;
+  font-weight: 660;
+}
+
+.clubName {
+  display: block;
+  font-size: clamp(21px, 2.2vw, 30px);
+  font-stretch: 114%;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.club:hover .clubName {
+  color: #a99eff;
 }
 
 .distance {
   font-size: 18px;
-  color: var(--gg-primary);
+  font-weight: 560;
+  color: #a99eff;
 }
 
 .site .nextGigs {
-  margin: 0 24px 0 88px;
-  padding: 8px 0 16px;
-  border-top: 1px solid var(--gg-line);
+  max-width: 640px;
+  margin-left: 92px;
+  padding-bottom: 20px;
 }
 
 .nextGigs li {
@@ -363,165 +779,180 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 16px;
-  padding: 4px 0;
+  padding: 5px 0;
 }
 
-/* One gig or club */
-.details {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 24px 48px;
-  align-items: start;
-}
-
-.details > div {
-  display: grid;
-  gap: 12px;
-}
-
-.details h1 {
-  font-size: 44px;
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
-}
-
-.details h2 {
-  margin-top: 12px;
-  font-size: 22px;
-}
-
-.picture {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: 340px;
-  object-fit: cover;
-  border-radius: 4px;
-}
-
-.description {
-  max-width: 65ch;
-  white-space: pre-line;
-}
-
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 40px;
-  margin: 4px 0;
-}
-
-.facts dt {
-  font-size: 15px;
-  color: var(--gg-muted);
-}
-
-.facts dd {
-  margin: 0;
-  font-weight: 600;
-}
-
-.panel {
-  display: grid;
-  gap: 12px;
-  padding: 24px;
-  background: var(--gg-surface);
-  border-radius: 4px;
-}
-
-.panel h2:first-child {
-  margin-top: 0;
-}
-
-.prices li {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 10px 0;
-}
-
-.prices li + li {
-  border-top: 1px solid var(--gg-line);
-}
-
-.prices strong {
-  white-space: nowrap;
-}
-
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
+.nextGigs a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* Sign-up */
 .join {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px 24px;
-  max-width: 720px;
+  gap: 20px 24px;
+  max-width: 760px;
 }
 
 .wide {
   grid-column: 1 / -1;
 }
 
-@media (max-width: 800px) {
+.join .primary {
+  justify-self: start;
+}
+
+@media (max-width: 860px) {
+  .gig,
   .details {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .picture {
-    height: 220px;
+  .posterLarge {
+    position: relative;
+    top: 0;
+    width: 100%;
+    max-height: none;
+    aspect-ratio: 1;
   }
 }
 
+/* The name stands next to this poster already */
+.posterLarge .posterName {
+  display: none;
+}
+
 @media (max-width: 600px) {
-  .hero {
-    align-items: flex-start;
-    height: 280px;
-    padding: 24px;
-    background-size: auto 180px;
+  .header {
+    gap: 16px;
+    padding-top: 14px;
+    padding-bottom: 14px;
   }
 
-  .hero h1,
-  .pageTitle,
-  .details h1 {
-    font-size: 34px;
+  .nav {
+    gap: 18px;
   }
 
-  .site .ticket {
-    grid-template-columns: 84px minmax(0, 1fr);
+  .main {
+    gap: 24px;
+    padding-bottom: 64px;
   }
 
-  .stub {
-    grid-row: 1 / 3;
-    padding-left: 16px;
-  }
-
-  .ticketBody {
-    padding: 14px 16px 0;
-  }
-
-  .ticketFacts {
-    padding: 2px 16px 14px;
-    text-align: left;
-  }
-
-  .when,
-  .filters > .primary {
+  .filters > label,
+  .filters > button,
+  .when {
     width: 100%;
+    flex: 1 1 100%;
   }
 
-  .when button {
-    flex: 1 1 auto;
-    padding: 0 8px;
+  .when button,
+  .when button:first-of-type,
+  .when button:last-of-type {
+    flex: 1 1 50%;
+    padding: 0 10px;
+    border-radius: 0;
   }
 
-  .site .nextGigs {
-    margin: 0 16px;
+  .posters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 14px;
+  }
+
+  .cardLine {
+    font-size: 15px;
   }
 
   .join {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .site .club {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 14px;
+  }
+
+  .logo {
+    width: 56px;
+    height: 56px;
+  }
+
+  .site .nextGigs {
+    margin-left: 70px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster img,
+  .poster svg {
+    transition: none;
+  }
+}
+
+/* What a customer keeps */
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.site .buttons .primary {
+  margin: 0;
+}
+
+.site .chosen {
+  color: var(--night);
+  background: var(--lamp);
+  border-color: var(--lamp);
+}
+
+.site .chosen:hover {
+  background: #ffd29b;
+}
+
+.goingMark {
+  font-weight: 600;
+  color: var(--lamp);
+}
+
+.clubRow {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.clubRow > a {
+  flex: 1;
+  min-width: 0;
+}
+
+.mine {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.mine h2 {
+  margin-top: 16px;
+  font-size: 24px;
+  font-stretch: 112%;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+
+.narrow {
+  max-width: 420px;
+}
+
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  left: 20px;
+  z-index: 5;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  border-radius: 6px;
+  background: #4a1732;
 }

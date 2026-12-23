@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Button, Skeleton } from 'antd';
 import { useLayoutSelection, PageWithLayout } from '@shesha-io/reactjs';
 import { LAYOUT_MODE, ACTIVE_HEADER, ACTIVE_FOOTER } from '@/app-constants/layout';
+import { AdminOnly } from '@/components/backstage/access';
 import { LineUp } from '@/components/home/LineUp';
 import { useHomeData } from '@/components/home/useHomeData';
 import styles from '@/components/home/home.module.css';
@@ -25,13 +26,9 @@ const HomeContent = () => {
 
   return (
     <div className={styles.page}>
-      <header className={styles.banner}>
-        <h1 className={styles.title}>What&apos;s coming up</h1>
-      </header>
-
       <section>
         <div className={styles.heading}>
-          <h2>Events</h2>
+          <h1>Coming up</h1>
           <Link href={URL_EVENTS_PAGE}>Manage events</Link>
         </div>
 
@@ -71,13 +68,15 @@ const Home: PageWithLayout<{}> = () => {
   const { LayoutComponent } = useLayoutSelection(LAYOUT_MODE);
 
   return (
-    <LayoutComponent
-      noPadding
-      headerFormId={ACTIVE_HEADER}
-      footerFormId={ACTIVE_FOOTER}
-    >
-      <HomeContent />
-    </LayoutComponent>
+    <AdminOnly>
+      <LayoutComponent
+        noPadding
+        headerFormId={ACTIVE_HEADER}
+        footerFormId={ACTIVE_FOOTER}
+      >
+        <HomeContent />
+      </LayoutComponent>
+    </AdminOnly>
   );
 };
 

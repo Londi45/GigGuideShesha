@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Gig, Page, useLoad, usePublicApi } from '@/components/public/api';
-import { GigList } from '@/components/public/GigList';
+import { GigList, NextGig } from '@/components/public/GigList';
+import { DistanceSelect, LocationPromise, useNearMe } from '@/components/public/NearMe';
 import { Loading, Notice } from '@/components/public/Notice';
 import styles from '@/components/public/public.module.css';
 
@@ -54,6 +55,7 @@ export default function GigsPage() {
   const [genre, setGenre] = useState('');
   const [when, setWhen] = useState<When>('any');
   const [size, setSize] = useState(PAGE_SIZE);
+  const { position, radiusKm, setRadiusKm, locating, problem, locate, clear: showEverywhere } = useNearMe();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -64,13 +66,19 @@ export default function GigsPage() {
   }, [text]);
 
   const load = useCallback(async () => {
-    const filters = { search, genre, ...period(when) };
+    const filters = { search, genre: Number(genre) || undefined, ...period(when) };
+    const getPage = (skipCount: number) => {
+      const page = { ...filters, skipCount, maxResultCount: PAGE_SIZE };
+      return position
+        ? api.post<Page<Gig>>('Public/FindGigsNear', { ...page, ...position, radiusKm })
+        : api.get<Page<Gig>>('Public/GetGigs', page);
+    };
     // The backend gives at most 50 at a time.
     const pages: Page<Gig>[] = [];
     for (let skip = 0; skip < size; skip += PAGE_SIZE)
-      pages.push(await api.get<Page<Gig>>('Public/GetGigs', { ...filters, skipCount: skip, maxResultCount: PAGE_SIZE }));
+      pages.push(await getPage(skip));
     return { totalCount: pages[0].totalCount, items: pages.flatMap((page) => page.items) };
-  }, [api, search, genre, when, size]);
+  }, [api, search, genre, when, size, position, radiusKm]);
   const { data, error, retry } = useLoad(load);
 
   const filtered = Boolean(search || genre || when !== 'any');
@@ -81,15 +89,29 @@ export default function GigsPage() {
     setWhen('any');
   };
 
+  // Opens the page with the first gig, unless the customer is looking for something.
+  const nextGig = !filtered && !position ? data?.items[0] : undefined;
+
+  const noGigs = () => {
+    if (position) {
+      return (
+        <Notice action="Show gigs everywhere" onAction={showEverywhere}>
+          {`No gigs within ${radiusKm} km${filtered ? ' match your search' : ''}. Try a bigger distance.`}
+        </Notice>
+      );
+    }
+    if (filtered) return <Notice action="Clear the filters" onAction={clear}>No gigs match your search.</Notice>;
+    return <Notice>No gigs are planned right now. Clubs add new ones all the time, so check back soon.</Notice>;
+  };
+
   return (
     <>
-      <section className={styles.hero}>
-        <h1>Find your next night out</h1>
-      </section>
+      <h1 className={styles.hidden}>Gigs</h1>
+      {nextGig && <NextGig gig={nextGig} />}
 
       <form className={styles.filters} role="search" onSubmit={(e) => e.preventDefault()}>
         <label className={styles.searchField}>
-          <span>Gig, club or town</span>
+          <span>Artist, gig, club or town</span>
           <input type="search" value={text} maxLength={100} onChange={(e) => setText(e.target.value)} />
         </label>
         <label>
@@ -121,16 +143,35 @@ export default function GigsPage() {
             </button>
           ))}
         </fieldset>
+        {position ? (
+          <>
+            <DistanceSelect
+              value={radiusKm}
+              onChange={(km) => {
+                setRadiusKm(km);
+                setSize(PAGE_SIZE);
+              }}
+            />
+            <button type="button" className={styles.secondary} onClick={showEverywhere}>Show gigs everywhere</button>
+          </>
+        ) : (
+          <button
+            type="button"
+            className={styles.primary}
+            onClick={() => locate(() => setSize(PAGE_SIZE))}
+            disabled={locating}
+          >
+            {locating ? 'Finding you' : 'Find gigs near me'}
+          </button>
+        )}
       </form>
+      {position && <LocationPromise />}
+      {problem && <Notice>{problem}</Notice>}
 
       {error && <Notice action="Try again" onAction={retry}>{error}</Notice>}
       {!data && !error && <Loading />}
-      {data?.items.length === 0 && (
-        filtered
-          ? <Notice action="Clear the filters" onAction={clear}>No gigs match your search.</Notice>
-          : <Notice>No gigs are planned right now. Clubs add new ones all the time, so check back soon.</Notice>
-      )}
-      {data && data.items.length > 0 && <GigList gigs={data.items} />}
+      {data?.items.length === 0 && noGigs()}
+      {data && data.items.length > 0 && <GigList gigs={nextGig ? data.items.slice(1) : data.items} />}
       {data && data.totalCount > data.items.length && (
         <button type="button" className={styles.more} onClick={() => setSize(size + PAGE_SIZE)}>
           Show more gigs

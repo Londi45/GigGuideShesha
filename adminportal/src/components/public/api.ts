@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { clearSession, readToken, saveSession } from './session';
 
 const SERVICE = '/api/services/GigGuide';
+const AUTHENTICATE = '/api/TokenAuth/Authenticate';
 
 /** Customer pages run without Shesha, so they get the backend's address from here. */
 export const BackendUrlContext = createContext('');
@@ -14,10 +16,16 @@ export interface Gig {
   ageRestriction?: string;
   imageUrl?: string;
   priceFrom?: number;
+  /** priceFrom is only for those who arrive before this time, like 20:00:00 */
+  priceUntil?: string;
+  soldOut: boolean;
+  /** Headliners first */
+  artists: string[];
   clubId: string;
   clubName: string;
   suburb?: string;
   town?: string;
+  distanceKm?: number;
 }
 
 export interface GigDetails extends Gig {
@@ -26,8 +34,24 @@ export interface GigDetails extends Gig {
   address?: string;
   latitude?: number;
   longitude?: number;
-  entryTypes: { name: string; description?: string; price: number }[];
-  discounts: { name: string; description?: string; value: number; isPercentage: boolean; validUntil?: string }[];
+  lastEntryTime?: string;
+  maleRatio?: number;
+  femaleRatio?: number;
+  capacity?: number;
+  /** Only once the gig has started */
+  guestsInside?: number;
+  /** How many customers say they are going */
+  going: number;
+  lineUp: { name: string; setTime?: string; isHeadliner: boolean; link?: string }[];
+  entryTypes: { name: string; description?: string; price: number; soldOut: boolean; fromTime?: string; untilTime?: string }[];
+  discounts: {
+    name: string;
+    description?: string;
+    value: number;
+    isPercentage: boolean;
+    validFrom?: string;
+    validUntil?: string;
+  }[];
 }
 
 export interface Club {
@@ -75,28 +99,46 @@ export const usePublicApi = () => {
   const backendUrl = useContext(BackendUrlContext);
 
   return useMemo(() => {
-    const send = async <T>(path: string, init?: RequestInit): Promise<T> => {
-      const response = await fetch(`${backendUrl}${SERVICE}/${path}`, init).catch(() => {
+    const request = async <T>(url: string, init: RequestInit = {}): Promise<T> => {
+      const response = await fetch(`${backendUrl}${url}`, init).catch(() => {
         throw new ApiError(NO_CONNECTION);
       });
       const body = await response.json().catch(() => undefined);
       if (response.ok) return body?.result as T;
 
+      if (response.status === 401 && init.headers && 'Authorization' in init.headers) {
+        clearSession();
+        throw new ApiError('Sign in again to continue.');
+      }
+
       const problems = body?.error?.validationErrors?.map((e: { message: string }) => e.message).join(' ');
-      throw new ApiError(problems || body?.error?.message || NO_CONNECTION);
+      throw new ApiError(problems || (url === AUTHENTICATE && body?.error?.details) || body?.error?.message || NO_CONNECTION);
     };
 
+    // Only the pages about the customer say who is asking
+    const send = <T>(path: string, init: RequestInit = {}) => {
+      const token = path.startsWith('Public/') ? undefined : readToken();
+      return request<T>(`${SERVICE}/${path}`, {
+        ...init,
+        headers: { ...init.headers, ...(token && { Authorization: `Bearer ${token}` }) },
+      });
+    };
+
+    const json = (data: object): RequestInit => ({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+
     return {
-      get: <T>(path: string, query: Record<string, string | number | undefined> = {}) => {
+      get: <T>(path: string, query: Record<string, string | number | string[] | undefined> = {}) => {
         const filled = Object.entries(query).filter(([, value]) => value !== undefined && value !== '');
-        return send<T>(`${path}?${new URLSearchParams(filled.map(([key, value]) => [key, String(value)]))}`);
+        const pairs = filled.flatMap(([key, value]) => [value].flat().map((one) => [key, String(one)]));
+        return send<T>(`${path}?${new URLSearchParams(pairs)}`);
       },
-      post: <T>(path: string, data: object) =>
-        send<T>(path, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-        }),
+      post: <T>(path: string, data: object) => send<T>(path, json(data)),
+      authenticate: (userNameOrEmailAddress: string, password: string) =>
+        request<Parameters<typeof saveSession>[0]>(AUTHENTICATE, json({ userNameOrEmailAddress, password })),
       /** Uploaded pictures come from the backend, other pictures are full web addresses. */
       picture: (url?: string) => (url?.startsWith('/') ? `${backendUrl}${url}` : url),
     };

@@ -1,4 +1,15 @@
 .page {
+  /* It is used at night: a dark screen does not blind the guests */
+  --gg-ink: #f3f1ff;
+  --gg-muted: #aaa4d6;
+  --gg-surface: #1a1548;
+  --gg-primary: #a69bff;
+  --gg-live: #ffc27a;
+  --gg-ground: #0f0b2d;
+
+  position: relative;
+  color: var(--gg-ink);
+  color-scheme: dark;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -6,6 +17,19 @@
   max-width: 560px;
   margin: 0 auto;
   padding: 16px 16px 24px;
+}
+
+/* The rest of the screen, next to the narrow column */
+.page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--gg-ground);
+}
+
+.header a {
+  color: var(--gg-muted);
 }
 
 .header h1 {
@@ -24,7 +48,9 @@
 }
 
 .total strong {
-  font-family: var(--gg-display), sans-serif;
+  font-stretch: 114%;
+  font-weight: 660;
+  letter-spacing: -0.04em;
   font-size: 88px;
   line-height: 1;
   color: var(--gg-primary);
@@ -33,7 +59,7 @@
 
 .full .total strong,
 .fullNote {
-  color: var(--gg-pink);
+  color: var(--gg-live);
 }
 
 .fullNote {
@@ -46,7 +72,7 @@
   margin: 0;
   padding: 12px 16px;
   background: var(--gg-surface);
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 .guests {
@@ -78,7 +104,7 @@
 .in,
 .out {
   width: 100%;
-  border-radius: 8px;
+  border-radius: 6px;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
@@ -91,11 +117,11 @@
   border: 0;
   font-size: 36px;
   color: #ffffff;
-  background: var(--gg-primary);
+  background: #5d4cf5;
 }
 
 .in:active {
-  background: var(--gg-primary-deep);
+  background: #4636d6;
 }
 
 .out {

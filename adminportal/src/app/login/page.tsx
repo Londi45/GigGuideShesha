@@ -1,22 +1,15 @@
 "use client";
 
 import React from "react";
-import {
-  ConfigurableForm,
-  PageWithLayout,
-} from "@shesha-io/reactjs";
-import { ACTIVE_LOGIN } from "@/app-constants/layout";
+import { PageWithLayout } from "@shesha-io/reactjs";
 import { AuthPage } from "@/components/auth/AuthPage";
+import { LoginForm } from "@/components/auth/LoginForm";
 
 interface IProps {}
 
 const Login: PageWithLayout<IProps> = () => (
-  <AuthPage scene="stage" about="Manage your clubs and events in one place.">
-    <ConfigurableForm
-      mode={"edit"}
-      formId={ACTIVE_LOGIN}
-    />
-    <a href="/gigs" style={{ textAlign: "center" }}>Looking for a gig? No sign-in needed.</a>
+  <AuthPage scene="gigs" about="Your clubs, your nights, one place.">
+    <LoginForm />
   </AuthPage>
 );
 

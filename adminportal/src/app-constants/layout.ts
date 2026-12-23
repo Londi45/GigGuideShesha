@@ -11,9 +11,6 @@
 import {
   LayoutMode,
   FormFullName,
-  // Available form configurations from @shesha-io/reactjs
-  HEADER_CONFIGURATION,
-  LOGIN_CONFIGURATION,
 } from '@shesha-io/reactjs';
 
 //#region Active Layout Configuration
@@ -32,10 +29,7 @@ import {
 export const LAYOUT_MODE: LayoutMode = 'defaultLayout';
 
 /** The header form to display in the layout */
-export const ACTIVE_HEADER: FormFullName = HEADER_CONFIGURATION;
-
-/** The login form to display on the login page */
-export const ACTIVE_LOGIN: FormFullName = LOGIN_CONFIGURATION;
+export const ACTIVE_HEADER: FormFullName = { name: 'header', module: 'PrivaateEnterPrice.GigGuide' };
 
 /** The footer form to display in the layout */
 export const ACTIVE_FOOTER: FormFullName = null; // No footer form is set

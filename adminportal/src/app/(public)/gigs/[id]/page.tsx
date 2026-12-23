@@ -4,7 +4,10 @@ import React, { useCallback } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { GigDetails, useLoad, usePublicApi } from '@/components/public/api';
-import { directionsUrl, isOnNow, longDay, money, place, shortDay, time } from '@/components/public/format';
+import { clock, directionsUrl, isOnNow, longDay, place, shortDay, time } from '@/components/public/format';
+import { Poster } from '@/components/public/GigList';
+import { CalendarButton, GoingButton, ShareButton } from '@/components/public/CustomerButtons';
+import { Crowd, EntryPrices, LineUp, Specials } from '@/components/public/GigParts';
 import { Loading, Notice } from '@/components/public/Notice';
 import styles from '@/components/public/public.module.css';
 
@@ -24,26 +27,37 @@ export default function GigPage() {
   if (!gig) return <Loading />;
 
   const directions = directionsUrl(gig);
-  const picture = api.picture(gig.imageUrl);
   const facts = [
+    ['Starts', time(gig.startDateTime)],
+    ['Last entry', gig.lastEntryTime && clock(gig.lastEntryTime)],
+    ['Ends', shortDay(gig.endDateTime) === shortDay(gig.startDateTime)
+      ? time(gig.endDateTime)
+      : `${time(gig.endDateTime)}, ${shortDay(gig.endDateTime)}`],
     ['Music', gig.genre],
     ['Age', gig.ageRestriction],
     ['Dress code', gig.dressCode],
   ].filter(([, value]) => value);
 
   return (
-    <article className={styles.details}>
-      {picture && <img className={styles.picture} src={picture} alt="" />}
-      <div>
+    <article className={styles.gig}>
+      <Poster gig={gig} large />
+      <div className={styles.gigAbout}>
         <h1>{gig.name}</h1>
-        <p className={styles.lead}>
+        <p className={styles.gigWhen}>
           {isOnNow(gig) && <strong className={styles.live}>On now. </strong>}
-          {longDay(gig.startDateTime)}, {time(gig.startDateTime)} to {time(gig.endDateTime)}
+          {longDay(gig.startDateTime)}
         </p>
-        <p className={styles.lead}>
+        <p className={styles.gigWhere}>
           <Link href={`/clubs/${gig.clubId}`}>{gig.clubName}</Link>
           {place(gig) && `, ${place(gig)}`}
         </p>
+        <div className={styles.buttons}>
+          <GoingButton gig={gig} />
+          {directions && <a className={styles.secondary} href={directions} target="_blank" rel="noreferrer">Get directions</a>}
+          <CalendarButton gig={gig} />
+          <ShareButton name={gig.name} />
+        </div>
+        {gig.going > 0 && <p>{gig.going === 1 ? '1 person is' : `${gig.going.toLocaleString('en-ZA')} people are`} going.</p>}
         {gig.description && <p className={styles.description}>{gig.description}</p>}
         {facts.length > 0 && (
           <dl className={styles.facts}>
@@ -52,45 +66,14 @@ export default function GigPage() {
             ))}
           </dl>
         )}
-      </div>
-
-      <aside className={styles.panel}>
+        {gig.lineUp.length > 0 && <><h2>Artists</h2><LineUp artists={gig.lineUp} /></>}
         <h2>Entry</h2>
-        {gig.entryTypes.length === 0 && <p>Prices are not up yet. Ask the club.</p>}
-        <ul className={styles.prices}>
-          {gig.entryTypes.map((type) => (
-            <li key={type.name}>
-              <span>
-                {type.name}
-                {type.description && <span className={styles.muted}>{type.description}</span>}
-              </span>
-              <strong>{money(type.price)}</strong>
-            </li>
-          ))}
-        </ul>
-        {gig.discounts.length > 0 && (
-          <>
-            <h2>Specials</h2>
-            <ul className={styles.prices}>
-              {gig.discounts.map((discount) => (
-                <li key={discount.name}>
-                  <span>
-                    {discount.description || discount.name}
-                    {discount.validUntil && (
-                      <span className={styles.muted}>Until {shortDay(discount.validUntil)}, {time(discount.validUntil)}</span>
-                    )}
-                  </span>
-                  <strong>{discount.isPercentage ? `${discount.value}% off` : `${money(discount.value)} off`}</strong>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        <EntryPrices gig={gig} />
+        {gig.discounts.length > 0 && <><h2>Specials</h2><Specials gig={gig} /></>}
+        <h2>Crowd</h2>
+        <Crowd gig={gig} />
         {gig.address && <><h2>Where</h2><p>{gig.address}</p></>}
-        {directions && (
-          <a className={styles.primary} href={directions} target="_blank" rel="noreferrer">Get directions</a>
-        )}
-      </aside>
+      </div>
     </article>
   );
 }

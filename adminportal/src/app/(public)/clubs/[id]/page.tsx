@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ClubDetails, Gig, Page, useLoad, usePublicApi } from '@/components/public/api';
 import { directionsUrl } from '@/components/public/format';
+import { FollowButton, ShareButton } from '@/components/public/CustomerButtons';
 import { GigList } from '@/components/public/GigList';
+import { LightArt } from '@/components/brand/LightArt';
 import { Loading, Notice } from '@/components/public/Notice';
 import styles from '@/components/public/public.module.css';
 
@@ -56,9 +58,14 @@ export default function ClubPage() {
 
   return (
     <article className={styles.details}>
-      {picture && <img className={styles.picture} src={picture} alt="" />}
-      <div>
+      <header className={styles.clubCover}>
+        {picture
+          ? <img className={styles.nextArt} src={picture} alt="" />
+          : <LightArt seed={club.id} width={1440} height={420} className={styles.nextArt} />}
         <h1>{club.name}</h1>
+      </header>
+      <div>
+        <div className={styles.buttons}><FollowButton club={club} /><ShareButton name={club.name} /></div>
         {club.description && <p className={styles.description}>{club.description}</p>}
         {facts.length > 0 && (
           <dl className={styles.facts}>

@@ -1,62 +1,348 @@
 /* Gig Guide look. Colours live here; the matching button/link colour is set in AppTheme.tsx. */
 :root {
-  --gg-ink: #1b1838;
-  --gg-muted: #5d5a78;
-  --gg-ground: #f2f2fb;
+  --gg-night: #14103c;
+  --gg-ink: #17133f;
+  --gg-muted: #5f5b80;
+  --gg-ground: #f7f7fc;
   --gg-surface: #ffffff;
-  --gg-line: #dcdbef;
+  --gg-line: #e4e3f1;
   --gg-primary: #4b3fd8;
-  --gg-primary-deep: #251d63;
-  --gg-pink: #d81e5b;
+  --gg-primary-deep: #14103c;
+  --gg-live: #b3261e;
   --gg-amber: #8a5a00;
 }
 
+/* !important in this file: Shesha and Ant Design inject their own styles after it, and put fonts on single elements. */
+
 body {
+  margin: 0;
   color: var(--gg-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body,
+button,
+input,
+select,
+textarea,
+.ant-app,
+.ant-form,
+.ant-layout,
+.ant-modal,
+.ant-message,
+.ant-dropdown,
+.ant-select-dropdown,
+.ant-picker-dropdown {
+  font-family: var(--gg-font), system-ui, sans-serif !important;
+}
+
+:is(.ant-layout, .ant-modal, .ant-form, .ant-drawer, .ant-message, .ant-dropdown) :not(.anticon, .anticon *, .monaco-editor, .monaco-editor *) {
+  font-family: inherit !important;
 }
 
 h1,
 h2 {
-  font-family: var(--gg-display), 'Inter Variable', sans-serif;
+  font-stretch: 112%;
+  font-weight: 640;
+  letter-spacing: -0.025em;
 }
 
-/* !important: Shesha and Ant Design inject their own styles after this file. */
+/* Stage lights, see components/brand/LightArt.tsx */
+.gg-light {
+  display: block;
+}
+
+@keyframes gg-sway {
+  from {
+    transform: rotate(-2.6deg);
+  }
+
+  to {
+    transform: rotate(2.6deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gg-light-moving polygon {
+    animation: gg-sway 11s ease-in-out infinite alternate;
+  }
+}
 
 /* Sidebar */
 .ant-layout-sider.ant-layout-sider-dark,
 .ant-layout-sider-dark .sha-sidebar-menu.ant-menu-dark,
 .ant-layout-sider-dark .ant-layout-sider-trigger {
-  background: var(--gg-primary-deep) !important;
+  background: var(--gg-night) !important;
 }
 
 .sha-sidebar-menu.ant-menu-dark .ant-menu-sub.ant-menu-inline {
   background: transparent !important;
 }
 
-.sha-sidebar-menu.ant-menu-dark .ant-menu-item-selected {
-  background: #ffffff !important;
+.sha-sidebar-menu.ant-menu-dark :is(.ant-menu-item, .ant-menu-submenu-title) {
+  color: #b3addf !important;
 }
 
-.sha-sidebar-menu.ant-menu-dark .ant-menu-item-selected,
-.sha-sidebar-menu.ant-menu-dark .ant-menu-item-selected a,
-.sha-sidebar-menu.ant-menu-dark .ant-menu-item-selected .anticon {
-  color: var(--gg-primary-deep) !important;
+.sha-sidebar-menu.ant-menu-dark :is(.ant-menu-item, .ant-menu-submenu-title):hover {
+  color: #ffffff !important;
+}
+
+.sha-sidebar-menu.ant-menu-dark .ant-menu-item-selected {
+  color: #ffffff !important;
+  background: rgba(124, 108, 255, 0.28) !important;
+}
+
+.sha-sidebar-menu.ant-menu-dark .ant-menu-item-selected :is(a, .anticon) {
+  color: #ffffff !important;
   font-weight: 600;
 }
 
 /* Page */
-.site-layout .ant-layout-header {
+.ant-layout .ant-layout-header {
   border-bottom: 1px solid var(--gg-line);
 }
 
-.ant-layout.site-layout,
-.site-layout .ant-layout-content,
-.site-layout .ant-layout-content > div {
+.ant-layout,
+.ant-layout .ant-layout-content,
+.ant-layout .ant-layout-content > div {
   background: var(--gg-ground) !important;
 }
 
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--gg-pink);
+  outline: 2px solid var(--gg-primary);
   outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ Admin pages, made of Shesha forms */
+
+/* Header: logo left, account right */
+.ant-layout .ant-layout-header .sha-form {
+  width: 100%;
+}
+
+.sha-header-configuration > .sha-components-container-inner {
+  padding: 0 0 0 20px !important;
+}
+
+.sha-header-configuration .sha-link-container img {
+  width: auto !important;
+  height: 34px !important;
+  object-fit: contain;
+}
+
+.sha-header-configuration .sha-link-container .ant-image,
+.sha-header-configuration > .sha-components-container-inner > .sha-component:first-of-type .ant-form-item {
+  height: auto !important;
+  margin: 0 !important;
+}
+
+.ant-collapse-title .sha-typography-text {
+  margin: 0 !important;
+}
+
+.sha-header-configuration .sha-profile-dropdown-wrapper {
+  justify-content: flex-end !important;
+}
+
+.sha-form-container {
+  color: var(--gg-ink);
+}
+
+/* Words of a page: the heading, and the line under it */
+.site-layout h1.sha-typography-text {
+  margin: 0 !important;
+  font-size: 40px !important;
+  font-stretch: 116%;
+  font-weight: 640 !important;
+  letter-spacing: -0.03em;
+  line-height: 1.1 !important;
+  color: var(--gg-ink) !important;
+}
+
+.site-layout .sha-typography-text.ant-typography-secondary {
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  color: var(--gg-muted) !important;
+}
+
+/* Pages are plain white: the boxes around their parts are gone */
+.ant-layout.site-layout,
+.site-layout .ant-layout-content,
+.site-layout .ant-layout-content > div {
+  background: var(--gg-surface) !important;
+}
+
+.site-layout .ant-layout-content :is(.sha-container-component, .sha-container-component > .sha-components-container-inner, .ant-tabs-body-holder, .ant-tabs-body) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Tables: rows and lines, no boxes. The long selectors are needed to win from Shesha's own. */
+.site-layout .sha-data-table.sha-data-table,
+.site-layout .sha-data-table .sha-react-table.sha-react-table,
+.site-layout .sha-data-table.sha-data-table .sha-react-table.sha-react-table .sha-table {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.site-layout .sha-data-table.sha-data-table .sha-react-table.sha-react-table .sha-table .tr.tr {
+  border: 0 !important;
+  border-bottom: 1px solid var(--gg-line) !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.site-layout .sha-data-table.sha-data-table .sha-react-table.sha-react-table .sha-table .tr.tr .th.th {
+  font-family: inherit !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: var(--gg-muted) !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.site-layout .sha-data-table.sha-data-table .sha-react-table.sha-react-table .sha-table .tr.tr .td.td {
+  font-family: inherit !important;
+  align-items: center !important;
+  min-height: 56px !important;
+  font-size: 15px !important;
+  color: var(--gg-ink) !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.site-layout .sha-data-table.sha-data-table .sha-react-table.sha-react-table .sha-table .tr.tr :is(.th, .td):first-child {
+  padding-left: 0 !important;
+}
+
+.site-layout .sha-data-table.sha-data-table .sha-react-table.sha-react-table .sha-table .tr.tr-body.tr-body:hover {
+  background: rgba(75, 63, 216, 0.05) !important;
+}
+
+.site-layout .sha-data-table.sha-data-table .sha-react-table.sha-react-table .sha-table .tr.tr-body .td.td:first-child:not(.sha-action-cell) {
+  font-weight: 600 !important;
+}
+
+.site-layout .sha-data-table.sha-data-table .sha-react-table.sha-react-table .sha-table .tr.tr :is(.th, .td)::after,
+.site-layout .sha-data-table.sha-data-table .sha-react-table.sha-react-table .sha-table .tr.tr :is(.th, .td)::before {
+  display: none !important;
+}
+
+.site-layout .sha-data-table.sha-data-table .sha-react-table.sha-react-table .sha-table .tr.tr .th .resizer.resizer {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* Initials next to the name and email of a club. Only the Clubs list has a form inside a table. */
+.site-layout .sha-form-cell > div > .sha-component > div {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.site-layout .sha-form-cell .ant-form-item {
+  margin: 0 !important;
+}
+
+/* Name and email sit close together, level with the initials */
+.site-layout .sha-form-cell .ant-form-item-row {
+  margin: 0 !important;
+}
+
+.site-layout .sha-form-cell .ant-form-item-control-input {
+  min-height: 0 !important;
+}
+
+/* The initials of a club, here and on the page of the club */
+.site-layout .sha-typography-text[style*="background-color"] {
+  border-radius: 4px !important;
+  font-weight: 600 !important;
+  color: #ffffff !important;
+  background: linear-gradient(150deg, #6c5cff, var(--gg-night)) !important;
+}
+
+.site-layout .sha-form-cell :is(.sha-link-wrapper, .sha-link) {
+  justify-content: flex-start !important;
+}
+
+.site-layout .sha-form-cell .sha-link {
+  font-weight: 600;
+  color: var(--gg-ink) !important;
+}
+
+.site-layout .sha-form-cell .sha-link:hover {
+  color: var(--gg-primary) !important;
+}
+
+.site-layout .sha-form-cell .sha-component .sha-component .sha-component .sha-typography-text {
+  font-weight: 400;
+  color: var(--gg-muted) !important;
+}
+
+/* Cards: a heading and a line, open sides */
+.site-layout .sha-card-component.ant-card.ant-card,
+.site-layout .ant-collapse-component.ant-collapse.ant-collapse,
+.site-layout .ant-collapse-component.ant-collapse .ant-collapse-item.ant-collapse-item,
+.site-layout .ant-collapse-component.ant-collapse .ant-collapse-panel.ant-collapse-panel {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.site-layout .sha-card-component .ant-card-head.ant-card-head,
+.site-layout .ant-collapse-component.ant-collapse .ant-collapse-header.ant-collapse-header {
+  padding: 0 0 12px !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--gg-line) !important;
+  background: transparent !important;
+}
+
+.sha-card-component .ant-card-head-title,
+.ant-collapse-component .ant-collapse-title .sha-typography-text {
+  font-size: 20px !important;
+  font-stretch: 112%;
+  font-weight: 620 !important;
+  letter-spacing: -0.02em;
+  color: var(--gg-ink) !important;
+}
+
+.sha-card-component .ant-card-body,
+.ant-collapse-component .ant-collapse-body {
+  padding: 18px 0 28px !important;
+  background: transparent !important;
+}
+
+/* Fields */
+.sha-form .ant-form-item-label > label {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: var(--gg-muted) !important;
+}
+
+.read-only-display-form-item {
+  font-size: 15.5px !important;
+  color: var(--gg-ink) !important;
+}
+
+:is(.site-layout, .ant-modal) :is(.ant-input-outlined, .ant-input-number-outlined, .ant-select-outlined, .ant-picker-outlined) {
+  border-radius: 6px !important;
+}
+
+.site-layout .ant-tabs-tab {
+  font-size: 15px;
+}
+
+.ant-modal .ant-modal-title {
+  font-size: 24px !important;
+  font-stretch: 114%;
+  font-weight: 640 !important;
+  letter-spacing: -0.025em;
 }

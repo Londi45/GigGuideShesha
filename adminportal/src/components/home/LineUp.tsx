@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { LightArt } from '@/components/brand/LightArt';
 import { URL_EVENT_DETAILS_PAGE } from '@/routes';
 import { UpcomingEvent } from './useHomeData';
 import styles from './home.module.css';
@@ -37,10 +38,9 @@ export const LineUp = ({ events }: { events: UpcomingEvent[] }) => (
           >
             <div className={styles.date}>
               <span className={styles.day}>{format(event.startDateTime, { day: 'numeric' })}</span>
-              <span className={styles.month}>
-                {format(event.startDateTime, { weekday: 'short' })} {format(event.startDateTime, { month: 'short' })}
-              </span>
+              <span>{format(event.startDateTime, { weekday: 'short' })} {format(event.startDateTime, { month: 'short' })}</span>
             </div>
+            <LightArt seed={event.id} width={80} height={100} className={styles.art} />
             <div className={styles.details}>
               <h3 className={styles.name}>{event.name}</h3>
               <p className={styles.where}>

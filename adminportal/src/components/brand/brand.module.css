@@ -1,0 +1,14 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 650;
+  font-stretch: 116%;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.mark {
+  flex: none;
+}

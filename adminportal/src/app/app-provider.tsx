@@ -5,8 +5,8 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { BackendUrlContext } from "@/components/public/api";
 
-// Customer pages: no login, so they skip Shesha and open much faster on a phone.
-const PUBLIC_PAGES = ["/gigs", "/clubs", "/join"];
+// Customer pages: they skip Shesha and open much faster on a phone.
+const PUBLIC_PAGES = ["/gigs", "/clubs", "/join", "/sign-in", "/register", "/my-nights"];
 
 const SheshaProvider = dynamic(() => import("./shesha-provider"));
 
