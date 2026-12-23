@@ -1,54 +1,54 @@
 ﻿using Shesha.Domain.Attributes;
-using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace PrivaateEnterPrice.GigGuide.Domain.Domain
 {
     [ReferenceList("MusicGenre")]
     public enum RefListMusicGenre : long
     {
-        [Description("Amapiano")]
+        [Display(Name = "Amapiano")]
         Amapiano = 1,
 
-        [Description("House")]
+        [Display(Name = "House")]
         House = 2,
 
-        [Description("Gqom")]
+        [Display(Name = "Gqom")]
         Gqom = 3,
 
-        [Description("Hip hop")]
+        [Display(Name = "Hip hop")]
         HipHop = 4,
 
-        [Description("R&B")]
+        [Display(Name = "R&B")]
         RnB = 5,
 
-        [Description("Afrobeats")]
+        [Display(Name = "Afrobeats")]
         Afrobeats = 6,
 
-        [Description("Kwaito")]
+        [Display(Name = "Kwaito")]
         Kwaito = 7,
 
-        [Description("Jazz")]
+        [Display(Name = "Jazz")]
         Jazz = 8,
 
-        [Description("Gospel")]
+        [Display(Name = "Gospel")]
         Gospel = 9,
 
-        [Description("Rock")]
+        [Display(Name = "Rock")]
         Rock = 10,
 
-        [Description("Pop")]
+        [Display(Name = "Pop")]
         Pop = 11,
 
-        [Description("Electronic")]
+        [Display(Name = "Electronic")]
         Electronic = 12,
 
-        [Description("Reggae")]
+        [Display(Name = "Reggae")]
         Reggae = 13,
 
-        [Description("Mixed")]
+        [Display(Name = "Mixed")]
         Mixed = 14,
 
-        [Description("Other")]
+        [Display(Name = "Other")]
         Other = 15
     }
 }

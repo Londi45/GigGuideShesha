@@ -1,24 +1,24 @@
 ﻿using Shesha.Domain.Attributes;
-using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace PrivaateEnterPrice.GigGuide.Domain.Domain
 {
     [ReferenceList("DressCode")]
     public enum RefListDressCode : long
     {
-        [Description("Casual")]
+        [Display(Name = "Casual")]
         Casual = 1,
 
-        [Description("Smart casual")]
+        [Display(Name = "Smart casual")]
         SmartCasual = 2,
 
-        [Description("Formal")]
+        [Display(Name = "Formal")]
         Formal = 3,
 
-        [Description("Themed")]
+        [Display(Name = "Themed")]
         Themed = 4,
 
-        [Description("All white")]
+        [Display(Name = "All white")]
         AllWhite = 5
     }
 }

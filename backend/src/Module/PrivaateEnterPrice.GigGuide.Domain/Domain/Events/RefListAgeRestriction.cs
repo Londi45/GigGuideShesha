@@ -1,21 +1,21 @@
 ﻿using Shesha.Domain.Attributes;
-using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace PrivaateEnterPrice.GigGuide.Domain.Domain
 {
     [ReferenceList("AgeRestriction")]
     public enum RefListAgeRestriction : long
     {
-        [Description("All ages")]
+        [Display(Name = "All ages")]
         AllAges = 1,
 
-        [Description("16 and over")]
+        [Display(Name = "16 and over")]
         Over16 = 2,
 
-        [Description("18 and over")]
+        [Display(Name = "18 and over")]
         Over18 = 3,
 
-        [Description("21 and over")]
+        [Display(Name = "21 and over")]
         Over21 = 4
     }
 }

@@ -22,6 +22,11 @@
     <DebugType>full</DebugType>
   </PropertyGroup>
 
+  <!-- Forms exported from Configuration Studio. Shesha imports each package once, at start-up, in date order. -->
+  <ItemGroup>
+    <EmbeddedResource Include="ConfigMigrations\*.shaconfig" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Abp" Version="10.3.0" />
     <PackageReference Include="Intent.RoslynWeaver.Attributes" Version="2.1.3" />

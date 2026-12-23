@@ -1,15 +1,15 @@
 ﻿using Shesha.Domain.Attributes;
-using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace PrivaateEnterPrice.GigGuide.Domain.Domain
 {
     [ReferenceList("DiscountValueType")]
     public enum RefListDiscountValueType : long
     {
-        [Description("Percentage")]
+        [Display(Name = "Percentage")]
         Percentage = 1,
 
-        [Description("Amount in rand")]
+        [Display(Name = "Amount in rand")]
         Amount = 2
     }
 }

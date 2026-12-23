@@ -34,12 +34,8 @@ namespace PrivaateEnterPrice.GigGuide.Domain.Domain
                     ? null
                     : sessionProvider.QueryStored(session => session.Query<Event>()
                         .Where(e => e.Id == id)
-                        .Select(e => new { e.Status, e.LiveMaleCount, e.LiveFemaleCount })
+                        .Select(e => new { e.Status })
                         .FirstOrDefault());
-
-                // The live counts only change through DoorAppService, which also keeps the history.
-                if (entity.LiveMaleCount != (stored?.LiveMaleCount ?? 0) || entity.LiveFemaleCount != (stored?.LiveFemaleCount ?? 0))
-                    context.AddFailure("Use check-in and check-out to change the live counts.");
 
                 if (stored == null)
                 {

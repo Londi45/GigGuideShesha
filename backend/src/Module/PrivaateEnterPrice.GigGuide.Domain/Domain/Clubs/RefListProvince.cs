@@ -1,36 +1,36 @@
 ﻿using Shesha.Domain.Attributes;
-using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace PrivaateEnterPrice.GigGuide.Domain.Domain
 {
     [ReferenceList("Province")]
     public enum RefListProvince : long
     {
-        [Description("Eastern Cape")]
+        [Display(Name = "Eastern Cape")]
         EasternCape = 1,
 
-        [Description("Free State")]
+        [Display(Name = "Free State")]
         FreeState = 2,
 
-        [Description("Gauteng")]
+        [Display(Name = "Gauteng")]
         Gauteng = 3,
 
-        [Description("KwaZulu-Natal")]
+        [Display(Name = "KwaZulu-Natal")]
         KwaZuluNatal = 4,
 
-        [Description("Limpopo")]
+        [Display(Name = "Limpopo")]
         Limpopo = 5,
 
-        [Description("Mpumalanga")]
+        [Display(Name = "Mpumalanga")]
         Mpumalanga = 6,
 
-        [Description("Northern Cape")]
+        [Display(Name = "Northern Cape")]
         NorthernCape = 7,
 
-        [Description("North West")]
+        [Display(Name = "North West")]
         NorthWest = 8,
 
-        [Description("Western Cape")]
+        [Display(Name = "Western Cape")]
         WesternCape = 9
     }
 }

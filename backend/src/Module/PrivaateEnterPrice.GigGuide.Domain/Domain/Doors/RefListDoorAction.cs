@@ -1,15 +1,15 @@
 ﻿using Shesha.Domain.Attributes;
-using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace PrivaateEnterPrice.GigGuide.Domain.Domain
 {
     [ReferenceList("DoorAction")]
     public enum RefListDoorAction : long
     {
-        [Description("Check-in")]
+        [Display(Name = "Check-in")]
         CheckIn = 1,
 
-        [Description("Check-out")]
+        [Display(Name = "Check-out")]
         CheckOut = 2
     }
 }

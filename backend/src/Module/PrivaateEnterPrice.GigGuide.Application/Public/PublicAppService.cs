@@ -13,7 +13,7 @@ using Shesha.Domain.Enums;
 using Shesha.Services;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -316,7 +316,7 @@ namespace PrivaateEnterPrice.GigGuide.Application.Public
         /// <summary>The text of a pick-list value, e.g. "Hip hop" for HipHop.</summary>
         private static string? Label<T>(T? value) where T : struct, Enum =>
             value is { } item
-                ? typeof(T).GetField(item.ToString())?.GetCustomAttribute<DescriptionAttribute>()?.Description ?? item.ToString()
+                ? typeof(T).GetField(item.ToString())?.GetCustomAttribute<DisplayAttribute>()?.Name ?? item.ToString()
                 : null;
 
         private async Task<IActionResult> PictureAsync(StoredFile? file)

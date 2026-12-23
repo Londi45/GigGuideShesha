@@ -54,8 +54,13 @@ namespace PrivaateEnterPrice.GigGuide.Domain.Domain
         [Required, Range(0, 100)]
         public virtual int? FemaleRatio { get; set; } = 50;
 
-        // ---- Live attendance (to be changed only by door check-in/out) ----
+        // ---- Live attendance ----
+        // Read-only: saving an event never writes these, so an edit cannot undo check-ins that happen at the same time.
+        // DoorAppService changes them directly in the database.
+        [ReadonlyProperty]
         public virtual int LiveMaleCount { get; set; }
+
+        [ReadonlyProperty]
         public virtual int LiveFemaleCount { get; set; }
 
         // ---- Relationships ----
