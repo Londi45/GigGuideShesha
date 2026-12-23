@@ -1,0 +1,113 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: 100vh;
+  background: var(--gg-surface);
+}
+
+/* The panel is a ticket stub: notches top and bottom, joined by the perforated edge. */
+.stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 48px 56px;
+  overflow: hidden;
+  color: #ffffff;
+  background: #4b3fd8 center bottom / cover no-repeat;
+}
+
+.stage {
+  background-image: url('/images/gig-stage.svg');
+}
+
+.queue {
+  background-image: url('/images/gig-queue.svg');
+}
+
+.stub::before,
+.stub::after {
+  content: '';
+  position: absolute;
+  right: -22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--gg-surface);
+}
+
+.stub::before {
+  top: -22px;
+}
+
+.stub::after {
+  bottom: -22px;
+}
+
+.perforation {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  bottom: 34px;
+  border-right: 6px dotted var(--gg-surface);
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(56px, min(8vw, 14vh), 120px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+
+.about {
+  max-width: 32ch;
+  margin: 16px 0 0;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.form {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  padding: 0 24px;
+}
+
+/* Shesha's own logo: the panel already names the app. */
+.form img {
+  display: none;
+}
+
+.form :global(.ant-input-affix-wrapper),
+.form :global(.ant-btn-primary) {
+  height: auto !important;
+  min-height: 44px !important;
+}
+
+@media (max-width: 800px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .stub {
+    min-height: 300px;
+    padding: 24px;
+    background-position: center bottom;
+  }
+
+  .stub::before,
+  .stub::after,
+  .perforation {
+    display: none;
+  }
+
+  .name {
+    font-size: 52px;
+  }
+
+  .about {
+    margin-top: 12px;
+    font-size: 16px;
+  }
+}

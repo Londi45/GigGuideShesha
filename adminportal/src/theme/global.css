@@ -1,0 +1,62 @@
+/* Gig Guide look. Colours live here; the matching button/link colour is set in AppTheme.tsx. */
+:root {
+  --gg-ink: #1b1838;
+  --gg-muted: #5d5a78;
+  --gg-ground: #f2f2fb;
+  --gg-surface: #ffffff;
+  --gg-line: #dcdbef;
+  --gg-primary: #4b3fd8;
+  --gg-primary-deep: #251d63;
+  --gg-pink: #d81e5b;
+  --gg-amber: #8a5a00;
+}
+
+body {
+  color: var(--gg-ink);
+}
+
+h1,
+h2 {
+  font-family: var(--gg-display), 'Inter Variable', sans-serif;
+}
+
+/* !important: Shesha and Ant Design inject their own styles after this file. */
+
+/* Sidebar */
+.ant-layout-sider.ant-layout-sider-dark,
+.ant-layout-sider-dark .sha-sidebar-menu.ant-menu-dark,
+.ant-layout-sider-dark .ant-layout-sider-trigger {
+  background: var(--gg-primary-deep) !important;
+}
+
+.sha-sidebar-menu.ant-menu-dark .ant-menu-sub.ant-menu-inline {
+  background: transparent !important;
+}
+
+.sha-sidebar-menu.ant-menu-dark .ant-menu-item-selected {
+  background: #ffffff !important;
+}
+
+.sha-sidebar-menu.ant-menu-dark .ant-menu-item-selected,
+.sha-sidebar-menu.ant-menu-dark .ant-menu-item-selected a,
+.sha-sidebar-menu.ant-menu-dark .ant-menu-item-selected .anticon {
+  color: var(--gg-primary-deep) !important;
+  font-weight: 600;
+}
+
+/* Page */
+.site-layout .ant-layout-header {
+  border-bottom: 1px solid var(--gg-line);
+}
+
+.ant-layout.site-layout,
+.site-layout .ant-layout-content,
+.site-layout .ant-layout-content > div {
+  background: var(--gg-ground) !important;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--gg-pink);
+  outline-offset: 2px;
+}

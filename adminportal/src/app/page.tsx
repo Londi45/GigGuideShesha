@@ -1,10 +1,71 @@
 "use client";
 
-import Banner from 'src/components/Banner';
-import Card from 'src/components/NavCard';
 import React from 'react';
+import Link from 'next/link';
+import { Button, Skeleton } from 'antd';
 import { useLayoutSelection, PageWithLayout } from '@shesha-io/reactjs';
 import { LAYOUT_MODE, ACTIVE_HEADER, ACTIVE_FOOTER } from '@/app-constants/layout';
+import { LineUp } from '@/components/home/LineUp';
+import { useHomeData } from '@/components/home/useHomeData';
+import styles from '@/components/home/home.module.css';
+import { URL_CLUBS_PAGE, URL_CLUB_DETAILS_PAGE, URL_EVENTS_PAGE } from '@/routes';
+
+const HomeContent = () => {
+  const { data, failed, reload } = useHomeData();
+
+  if (failed)
+    return (
+      <div className={styles.page}>
+        <div className={styles.message}>
+          <p>The line-up could not be loaded. Check that the backend is running, then try again.</p>
+          <Button type="primary" onClick={reload}>Try again</Button>
+        </div>
+      </div>
+    );
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.banner}>
+        <h1 className={styles.title}>What&apos;s coming up</h1>
+      </header>
+
+      <section>
+        <div className={styles.heading}>
+          <h2>Events</h2>
+          <Link href={URL_EVENTS_PAGE}>Manage events</Link>
+        </div>
+
+        {!data && <div className={styles.message}><Skeleton active /></div>}
+        {data && data.events.items.length > 0 && <LineUp events={data.events.items} />}
+        {data && data.events.items.length === 0 && (
+          <div className={styles.message}>
+            <p>No upcoming events. Add one from the events list and it will show here.</p>
+            <Link href={URL_EVENTS_PAGE}>Go to events</Link>
+          </div>
+        )}
+      </section>
+
+      <aside className={styles.clubs}>
+        <h2>Clubs</h2>
+        {!data && <Skeleton active title={false} />}
+        {data && (
+          <ul>
+            {data.clubs.items.map((club) => (
+              <li key={club.id}>
+                <Link href={`${URL_CLUB_DETAILS_PAGE}?id=${club.id}`}>{club.name}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link href={URL_CLUBS_PAGE}>
+          {data && data.clubs.totalCount > data.clubs.items.length
+            ? `Manage all ${data.clubs.totalCount} clubs`
+            : 'Manage clubs'}
+        </Link>
+      </aside>
+    </div>
+  );
+};
 
 const Home: PageWithLayout<{}> = () => {
   const { LayoutComponent } = useLayoutSelection(LAYOUT_MODE);
@@ -15,46 +76,7 @@ const Home: PageWithLayout<{}> = () => {
       headerFormId={ACTIVE_HEADER}
       footerFormId={ACTIVE_FOOTER}
     >
-      <div
-        style={{
-          padding: "15px",
-          backgroundColor: "white",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          rowGap: "30px",
-        }}
-      >
-        <Banner
-          url="https://www.youtube.com/embed/VYN6GBCEPGw?autoplay=1&controls=0"
-          image={"/images/get-to-know-shesha-banner.png"}
-        />
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr 1fr",
-            gridColumnGap: "20px",
-          }}
-        >
-          <Card
-            title="Build your first app"
-            url={"https://docs.shesha.io/docs/get-started/tutorial/the-basics/"}
-            description="A quickstart guide to help you build an app using Shesha"
-          />
-          <Card
-            title="Documentation"
-            url={"https://docs.shesha.io/docs/get-started/Introduction"}
-            description="A deeper dive into core Shesha functionality"
-          />
-          <Card
-            title="How to change landing page"
-            url={
-              "https://docs.shesha.io/docs/fundamentals/how-to-change-home-page/"
-            }
-            description="Change your landing page to a custom page"
-          />
-        </div>
-      </div>
+      <HomeContent />
     </LayoutComponent>
   );
 };
