@@ -1,8 +1,15 @@
+using System;
 using System.Reflection;
 using Abp.AspNetCore.Configuration;
 using Abp.AutoMapper;
+using Abp.Domain.Entities;
+using Abp.Domain.Repositories;
 using Abp.Modules;
+using Castle.MicroKernel.Registration;
+using FluentValidation;
 using Intent.RoslynWeaver.Attributes;
+using PrivaateEnterPrice.GigGuide.Domain.Domain;
+using PrivaateEnterPrice.GigGuide.Domain.Domain.Access;
 using Shesha;
 using Shesha.Modules;
 
@@ -30,6 +37,25 @@ namespace PrivaateEnterPrice.GigGuide.Domain
         public override void Initialize()
         {
             var thisAssembly = Assembly.GetExecutingAssembly();
+
+            // Validators must be registered as IValidator<T> before the convention below, which would
+            // otherwise register them without that interface and Shesha would never run them.
+            IocManager.IocContainer.Register(
+                Classes.FromAssembly(thisAssembly)
+                    .BasedOn(typeof(IValidator<>))
+                    .WithServiceAllInterfaces()
+                    .LifestyleTransient()
+            );
+
+            // These entities are limited to the user's own club, also when one is opened by its id.
+            RegisterOwnClubRepository<Club>();
+            RegisterOwnClubRepository<ClubMember>();
+            RegisterOwnClubRepository<Event>();
+            RegisterOwnClubRepository<EntryType>();
+            RegisterOwnClubRepository<Discount>();
+            RegisterOwnClubRepository<StaffAssignment>();
+            RegisterOwnClubRepository<DoorEntry>();
+
             IocManager.RegisterAssemblyByConvention(thisAssembly);
 
             Configuration.Modules.AbpAutoMapper().Configurators.Add(
@@ -37,6 +63,13 @@ namespace PrivaateEnterPrice.GigGuide.Domain
                 cfg => cfg.AddMaps(thisAssembly)
             );
         }
+
+        private void RegisterOwnClubRepository<TEntity>() where TEntity : class, IEntity<Guid> =>
+            IocManager.IocContainer.Register(
+                Component.For<IRepository<TEntity, Guid>>()
+                    .ImplementedBy<OwnClubRepository<TEntity>>()
+                    .LifestyleTransient()
+                    .IsDefault());
 
         /// inheritedDoc
         public override void PreInitialize()

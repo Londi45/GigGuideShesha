@@ -20,6 +20,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
+using PrivaateEnterPrice.GigGuide.Common.Authorization;
 using PrivaateEnterPrice.GigGuide.Hangfire;
 using Shesha;
 using Shesha.Authorization;
@@ -81,6 +82,7 @@ namespace PrivaateEnterPrice.GigGuide.Web.Host.Startup
 
                     options.Filters.AddService(typeof(SheshaAuthorizationFilter));
                     options.Filters.AddService(typeof(SheshaExceptionFilter), order: 1);
+                    options.Filters.AddService(typeof(AdminOnlyEndpointsFilter));
                 })
                 .AddApiExplorer()
                 .AddNewtonsoftJson(options =>
