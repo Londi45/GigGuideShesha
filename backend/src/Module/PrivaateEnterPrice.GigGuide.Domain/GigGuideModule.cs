@@ -9,9 +9,9 @@ using Castle.MicroKernel.Registration;
 using FluentValidation;
 using Intent.RoslynWeaver.Attributes;
 using PrivaateEnterPrice.GigGuide.Domain.Domain;
-using PrivaateEnterPrice.GigGuide.Domain.Domain.Access;
 using Shesha;
 using Shesha.Modules;
+using PrivaateEnterPrice.GigGuide.Domain.Domain.Authorization;
 
 [assembly: DefaultIntentManaged(Mode.Fully)]
 [assembly: IntentTemplate("Boxfusion.Modules.Domain.Module", Version = "1.0")]
@@ -51,6 +51,7 @@ namespace PrivaateEnterPrice.GigGuide.Domain
             RegisterOwnClubRepository<Club>();
             RegisterOwnClubRepository<ClubMember>();
             RegisterOwnClubRepository<Event>();
+            RegisterOwnClubRepository<Artist>();
             RegisterOwnClubRepository<EntryType>();
             RegisterOwnClubRepository<Discount>();
             RegisterOwnClubRepository<StaffAssignment>();

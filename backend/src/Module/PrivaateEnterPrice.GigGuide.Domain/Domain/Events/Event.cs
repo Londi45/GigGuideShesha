@@ -22,6 +22,9 @@ namespace PrivaateEnterPrice.GigGuide.Domain.Domain
         [Required]
         public virtual DateTime? EndDateTime { get; set; }
 
+        /// <summary>Nobody gets in after this time. Empty when people can come in until the end.</summary>
+        public virtual TimeSpan? LastEntryTime { get; set; }
+
         [ReferenceList("MusicGenre")]
         public virtual RefListMusicGenre? Genre { get; set; }
 

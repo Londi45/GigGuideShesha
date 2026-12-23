@@ -1,6 +1,7 @@
 ﻿using Abp.Dependency;
 using FluentValidation;
-using PrivaateEnterPrice.GigGuide.Domain.Domain.Common;
+using PrivaateEnterPrice.GigGuide.Domain.Domain.Extensions;
+using PrivaateEnterPrice.GigGuide.Domain.Validation;
 using Shesha.NHibernate;
 using System;
 using System.Linq;
@@ -19,6 +20,11 @@ namespace PrivaateEnterPrice.GigGuide.Domain.Domain
                 .GreaterThan(x => x.StartDateTime)
                 .When(x => x.StartDateTime.HasValue && x.EndDateTime.HasValue)
                 .WithMessage("The end date must be after the start date.");
+
+            RuleFor(x => x.LastEntryTime)
+                .Must((entity, time) => EventHours.Covers(entity, time.Value))
+                .When(x => x.LastEntryTime.HasValue && x.EndDateTime > x.StartDateTime)
+                .WithMessage("The last entry must be between the start and the end of the event.");
 
             RuleFor(x => x)
                 .Must(x => x.MaleRatio + x.FemaleRatio == 100)

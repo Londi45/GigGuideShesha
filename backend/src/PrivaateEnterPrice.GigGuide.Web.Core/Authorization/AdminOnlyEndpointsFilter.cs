@@ -3,7 +3,7 @@ using Abp.Dependency;
 using Abp.Domain.Uow;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Filters;
-using PrivaateEnterPrice.GigGuide.Domain.Domain.Access;
+using PrivaateEnterPrice.GigGuide.Domain.Domain.Authorization;
 using System;
 using System.Linq;
 using System.Threading.Tasks;

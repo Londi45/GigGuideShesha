@@ -22,6 +22,10 @@ namespace PrivaateEnterPrice.GigGuide.Domain.Domain
         [Required, Range(0, int.MaxValue)]
         public virtual int? AvailableQuantity { get; set; }
 
+        // For entry that depends on when you arrive, like free before 20:00. Empty means from the start, or until the end.
+        public virtual TimeSpan? FromTime { get; set; }
+        public virtual TimeSpan? UntilTime { get; set; }
+
         // ---- Relationships ----
         [Required]
         public virtual Event Event { get; set; }

@@ -1,6 +1,6 @@
 ﻿using Abp.Dependency;
 using FluentValidation;
-using PrivaateEnterPrice.GigGuide.Domain.Domain.Common;
+using PrivaateEnterPrice.GigGuide.Domain.Domain.Extensions;
 using Shesha.NHibernate;
 using System.Linq;
 
