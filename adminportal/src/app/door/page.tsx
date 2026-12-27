@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useHttpClient, withAuth } from '@shesha-io/reactjs';
 import { useAccess } from '@/components/backstage/access';
-import { URL_BACKSTAGE_DOOR_PAGE, URL_BACKSTAGE_GIG_PAGE, URL_EVENTS_PAGE, URL_EVENT_DETAILS_PAGE } from '@/routes';
+import { URL_ADMIN_GIGS_PAGE, URL_BACKSTAGE_DOOR_PAGE, URL_BACKSTAGE_GIG_PAGE } from '@/routes';
 import styles from '@/components/door/door.module.css';
 
 const SERVICE = '/api/services/GigGuide/Door';
@@ -77,7 +77,7 @@ const DoorPage = () => {
     return (
       <main className={styles.page}>
         <p>Open the door count from an event.</p>
-        <Link href={isAdmin ? URL_EVENTS_PAGE : URL_BACKSTAGE_DOOR_PAGE}>Go to events</Link>
+        <Link href={isAdmin ? URL_ADMIN_GIGS_PAGE : URL_BACKSTAGE_DOOR_PAGE}>Go to the gigs</Link>
       </main>
     );
 
@@ -87,7 +87,7 @@ const DoorPage = () => {
   return (
     <main className={`${styles.page} ${full ? styles.full : ''}`}>
       <header className={styles.header}>
-        <Link href={isAdmin ? `${URL_EVENT_DETAILS_PAGE}?id=${eventId}` : `${URL_BACKSTAGE_GIG_PAGE}/${eventId}`}>Back to event</Link>
+        <Link href={`${isAdmin ? URL_ADMIN_GIGS_PAGE : URL_BACKSTAGE_GIG_PAGE}/${eventId}`}>Back to the gig</Link>
         <h1>{count?.eventName ?? 'Door'}</h1>
       </header>
 

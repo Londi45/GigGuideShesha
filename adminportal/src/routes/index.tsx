@@ -1,13 +1,15 @@
-export const URL_GENERAL_DASHBOARD_PAGE = "/";
+export const URL_GENERAL_DASHBOARD_PAGE = "/admin";
 export const URL_LOGIN_PAGE = "/login";
 
 export const URL_RESET_PASSWORD = "/account/reset-password";
 export const URL_FORGOT_PASSWORD = "/forgot-password";
 
-export const URL_CLUBS_PAGE = "/dynamic/PrivaateEnterPrice.GigGuide/club-table";
-export const URL_EVENTS_PAGE = "/dynamic/PrivaateEnterPrice.GigGuide/event-table";
-export const URL_CLUB_DETAILS_PAGE = "/dynamic/PrivaateEnterPrice.GigGuide/club-details";
-export const URL_EVENT_DETAILS_PAGE = "/dynamic/PrivaateEnterPrice.GigGuide/event-details";
+// Admin pages
+export const URL_ADMIN_CLUBS_PAGE = "/admin/clubs";
+export const URL_ADMIN_GIGS_PAGE = "/admin/gigs";
+export const URL_ADMIN_PEOPLE_PAGE = "/admin/people";
+/** Shesha's own screens: forms, settings and the menu to the rest */
+export const URL_FORMS_PAGE = "/dynamic/PrivaateEnterPrice.GigGuide/club-table";
 
 export const URL_CHANGE_PASSWORD = "/change-password";
 

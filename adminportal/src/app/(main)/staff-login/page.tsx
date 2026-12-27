@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Alert, Button, Form, Input } from 'antd';
 import { useHttpClient } from '@shesha-io/reactjs';
-import { URL_CLUBS_PAGE, URL_CLUB_DETAILS_PAGE } from '@/routes';
+import { URL_ADMIN_CLUBS_PAGE } from '@/routes';
 
 interface StaffAccount {
   firstName: string;
@@ -48,13 +48,13 @@ export default function StaffLoginPage() {
     return (
       <div style={{ padding: 40 }}>
         <p>Open this page from a club.</p>
-        <Link href={URL_CLUBS_PAGE}>Go to clubs</Link>
+        <Link href={URL_ADMIN_CLUBS_PAGE}>Go to clubs</Link>
       </div>
     );
 
   return (
     <div style={{ maxWidth: 560, padding: '36px 40px 64px' }}>
-      <Link href={`${URL_CLUB_DETAILS_PAGE}?id=${clubId}`}>Back to club</Link>
+      <Link href={`${URL_ADMIN_CLUBS_PAGE}/${clubId}`}>Back to club</Link>
       <h1>Add a staff login</h1>
       <p>They sign in with their email address and the password you choose here. They are asked to pick their own password the first time.</p>
       {added && <Alert type="success" showIcon title={`${added} can now sign in. Give them the password.`} style={{ marginBottom: 16 }} />}

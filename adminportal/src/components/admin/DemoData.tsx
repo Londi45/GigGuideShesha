@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, Popconfirm, Progress } from 'antd';
 import { useHttpClient } from '@shesha-io/reactjs';
-import styles from './home.module.css';
+import backstage from '@/components/backstage/backstage.module.css';
+import { ConfirmButton, Problem, Section } from '@/components/backstage/fields';
+import styles from './admin.module.css';
 
 const SERVICE = '/api/services/GigGuide/DemoData';
 
@@ -76,21 +77,22 @@ export const DemoData = ({ onChanged }: { onChanged: () => void }) => {
 
   if (!state || (!state.isEnabled && state.clubs === 0)) return null;
   return (
-    <section className={styles.demo}>
-      <h2>Demo clubs</h2>
-      <p>{state.clubs > 0
+    <Section
+      title="Demo clubs"
+      note={state.clubs > 0
         ? `${state.clubs} invented clubs with gigs and people. Renew them when their gigs are over.`
-        : `${state.allClubs} invented clubs with gigs, pictures and people, to see Gig Guide full. Your own clubs stay as they are.`}</p>
+        : `${state.allClubs} invented clubs with gigs, pictures and people, to see Gig Guide full. Your own clubs stay as they are.`}
+    >
       {added !== undefined && (
         <div role="status">
-          <Progress percent={Math.round((added / state.allClubs) * 100)} showInfo={false} />
+          <progress className={styles.progress} max={state.allClubs} value={added} />
           <p>{added < state.allClubs ? `${added} of ${state.allClubs} clubs added` : 'Adding the people'}</p>
         </div>
       )}
-      {problem && <Alert type="error" showIcon title={problem} />}
+      <Problem>{problem}</Problem>
       {logins && (
         <div className={styles.logins}>
-          <p><strong>Write this password down, it is shown only now:</strong> <code className={styles.password}>{logins.password}</code></p>
+          <p><strong>Write this password down, it is shown only now:</strong> <code className={styles.once}>{logins.password}</code></p>
           <dl>
             {logins.logins.map(({ role, emailAddress, shows }) => (
               <div key={emailAddress}><dt>{role}</dt><dd><code>{emailAddress}</code><span>{shows}</span></dd></div>
@@ -98,18 +100,16 @@ export const DemoData = ({ onChanged }: { onChanged: () => void }) => {
           </dl>
         </div>
       )}
-      <div className={styles.demoButtons}>
+      <div className={backstage.actions}>
         {state.isEnabled && (
-          <Button type="primary" loading={added !== undefined} disabled={clearing} onClick={() => add(state.allClubs)}>
+          <button type="button" className={backstage.quiet} disabled={busy} onClick={() => add(state.allClubs)}>
             {state.clubs > 0 ? 'Renew demo clubs' : 'Add demo clubs'}
-          </Button>
+          </button>
         )}
-        {state.clubs > 0 && (
-          <Popconfirm title="Remove the demo clubs, their gigs and people?" okText="Remove" cancelText="Keep" onConfirm={clear}>
-            <Button loading={clearing} disabled={busy}>Remove demo clubs</Button>
-          </Popconfirm>
+        {state.clubs > 0 && !busy && (
+          <ConfirmButton question="Remove the demo clubs, their gigs and people?" yes="Remove them" no="Keep them" onYes={clear}>Remove demo clubs</ConfirmButton>
         )}
       </div>
-    </section>
+    </Section>
   );
 };

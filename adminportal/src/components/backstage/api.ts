@@ -99,6 +99,16 @@ export const useBackstageApi = () => {
       return (await readable<{ items: T[] }>(http.get(`${CRUD}/${entity}/Crud/GetAll?${query}`))).items;
     },
 
+    /** One page of a long list, with how many there are in all. */
+    getPage: <T>(entity: EntityName, properties: string, filter: object, sorting: string, maxResultCount: number) =>
+      readable<{ totalCount: number; items: T[] }>(http.get(`${CRUD}/${entity}/Crud/GetAll?${new URLSearchParams({
+        properties, sorting, filter: JSON.stringify(filter), maxResultCount: String(maxResultCount),
+      })}`)),
+
+    /** Our own services that only read. */
+    ask: <T>(path: string, query: Record<string, string> = {}) =>
+      readable<T>(http.get(`${SERVICES}/${path}?${new URLSearchParams(query)}`)),
+
     /** Without an id it is new. Only the given values change. */
     save: (entity: EntityName, values: { id?: string; [property: string]: unknown }) =>
       readable<{ id: string }>(
@@ -128,6 +138,8 @@ export const useBackstageApi = () => {
     },
   }), [http]);
 };
+
+export const ofClub = (id: string) => ({ '==': [{ var: 'club.id' }, id] });
 
 export const ofGig = (id: string) => ({ '==': [{ var: 'event.id' }, id] });
 

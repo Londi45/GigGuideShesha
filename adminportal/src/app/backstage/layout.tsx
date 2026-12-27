@@ -1,13 +1,13 @@
 "use client";
 
-import React, { PropsWithChildren, useEffect } from 'react';
+import React, { PropsWithChildren, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth, withAuth } from '@shesha-io/reactjs';
 import { Logo } from '@/components/brand/Logo';
 import { LightArt } from '@/components/brand/LightArt';
 import { isCustomer, useAccess } from '@/components/backstage/access';
-import { AccessContext } from '@/components/backstage/AccessContext';
+import { AccessContext, ownClub } from '@/components/backstage/AccessContext';
 import styles from '@/components/backstage/backstage.module.css';
 import {
   URL_BACKSTAGE_CLUB_PAGE, URL_BACKSTAGE_DOOR_PAGE, URL_BACKSTAGE_PAGE, URL_CHANGE_PASSWORD, URL_GENERAL_DASHBOARD_PAGE,
@@ -27,6 +27,7 @@ const BackstageLayout = withAuth<PropsWithChildren>(({ children }) => {
   const { loginInfo, logoutUser } = useAuth();
   const { access, failed, reload } = useAccess();
   const elsewhere = access && ((access.isAdmin && URL_GENERAL_DASHBOARD_PAGE) || (isCustomer(access) && URL_MY_NIGHTS_PAGE));
+  const club = useMemo(() => ownClub(access?.clubId ?? '', access?.isOwner ?? false), [access]);
   // The gigs page is the start of every other address, so it comes last
   const current = [...LINKS].reverse().find(({ href }) => pathname.startsWith(href))?.href;
 
@@ -70,7 +71,7 @@ const BackstageLayout = withAuth<PropsWithChildren>(({ children }) => {
         </div>
       )}
       {access?.clubId && (
-        <AccessContext.Provider value={{ clubId: access.clubId, isOwner: access.isOwner }}>{children}</AccessContext.Provider>
+        <AccessContext.Provider value={club}>{children}</AccessContext.Provider>
       )}
     </div>
   );
