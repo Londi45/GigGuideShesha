@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { BackendUrlContext } from "@/components/public/api";
 
 // Customer pages: they skip Shesha and open much faster on a phone.
-const PUBLIC_PAGES = ["/gigs", "/clubs", "/join", "/sign-in", "/register", "/my-nights"];
+const PUBLIC_PAGES = ["/gigs", "/clubs", "/join", "/sign-in", "/login", "/register", "/change-password", "/forgot-password", "/my-nights"];
 
 const SheshaProvider = dynamic(() => import("./shesha-provider"));
 

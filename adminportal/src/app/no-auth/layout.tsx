@@ -12,7 +12,7 @@ export default function NoAuthLayout({ children }: PropsWithChildren) {
     return <>{children}</>;
 
   return (
-    <AuthPage scene="stage" about="Your clubs, your nights, one place.">
+    <AuthPage about="Your clubs, your nights, one place.">
       {children}
     </AuthPage>
   );

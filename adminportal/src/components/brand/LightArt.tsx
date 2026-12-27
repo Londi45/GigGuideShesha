@@ -1,9 +1,13 @@
 import React, { useId } from 'react';
 
-/** Stage-light colours: blue and violet lead, the others are used sparingly. */
-const LEAD = ['#6c5cff', '#4f8cff', '#8a5cff'];
-const SECOND = ['#4fa3ff', '#b46bff', '#7a6cff', '#3f7bff'];
-const ACCENT = ['#ff7ac0', '#6fe0ff', '#d9a2ff'];
+/** The mood of a night: the room from ceiling to floor, and its lamps. */
+const MOODS = [
+  { room: ['#4a24c9', '#170b52'], lamps: ['#8f7bff', '#ff6fc4', '#6fd8ff'] },
+  { room: ['#d11f6d', '#430b4c'], lamps: ['#ffb347', '#ff7ac0', '#ffe08a'] },
+  { room: ['#0c6fd6', '#0a1a5c'], lamps: ['#5fe3ff', '#8fb0ff', '#7dffd9'] },
+  { room: ['#e2571c', '#5a0f3a'], lamps: ['#ffd76b', '#ff8a5c', '#ff9bd0'] },
+  { room: ['#0a8f86', '#08265a'], lamps: ['#8dffcb', '#66d9ff', '#e4ff8a'] },
+];
 
 type Point = [number, number];
 interface Beam {
@@ -31,12 +35,13 @@ const numbers = (seed: string) => {
 };
 /* eslint-enable no-bitwise */
 
+const moodOf = (seed: string) => MOODS[Math.floor(numbers(`${seed}mood`)() * MOODS.length)];
+
 const beamsFor = (seed: string, width: number, height: number): Beam[] => {
   const next = numbers(seed);
-  const pick = (list: string[]) => list[Math.floor(next() * list.length)];
   const between = (low: number, high: number) => low + next() * (high - low);
   const unit = Math.min(width, height);
-  const colours = [pick(LEAD), pick(SECOND), pick(ACCENT)];
+  const colours = moodOf(seed).lamps;
   const layout = Math.floor(next() * 4);
   const fromLeft = next() < 0.5;
   const count = 4 + Math.floor(next() * 3);
@@ -86,6 +91,33 @@ const outline = ({ from, to, near, far }: Beam) => {
   return [corner(from, near), corner(to, far), corner(to, -far), corner(from, -near)].join(' ');
 };
 
+interface Guest { x: number; y: number; size: number; arms: boolean }
+
+/** The people in front of the stage, seen from behind. Two rows, the nearer one larger. */
+const crowdFor = (seed: string, width: number, height: number): Guest[] => {
+  const next = numbers(`${seed}crowd`);
+  const unit = Math.min(width, height);
+  return [0, 1].flatMap((row) => {
+    const size = unit * (0.034 + row * 0.016);
+    const count = Math.ceil(width / (size * 2.7)) + 1;
+    return Array.from({ length: count }, (_, i): Guest => ({
+      x: (i + next() * 0.7) * size * 2.7,
+      y: height - size * (2.6 - row * 1.1 + next() * 0.9),
+      size,
+      arms: next() < 0.24,
+    }));
+  });
+};
+
+/** Head, shoulders and, for some, both arms in the air. */
+const figure = ({ x, y, size, arms }: Guest) => {
+  const at = (dx: number, dy: number) => `${(x + dx * size).toFixed(1)} ${(y + dy * size).toFixed(1)}`;
+  const head = `M${at(-0.62, 0)}a${(size * 0.62).toFixed(1)} ${(size * 0.74).toFixed(1)} 0 1 0 ${(size * 1.24).toFixed(1)} 0a${(size * 0.62).toFixed(1)} ${(size * 0.74).toFixed(1)} 0 1 0 ${(size * -1.24).toFixed(1)} 0`;
+  const body = `M${at(-1.5, 6)}C${at(-1.6, 1.4)} ${at(-1, 0.9)} ${at(0, 0.8)}C${at(1, 0.9)} ${at(1.6, 1.4)} ${at(1.5, 6)}Z`;
+  const raised = `M${at(-1.35, 1.8)}L${at(-1.62, -1.5)}L${at(-1.32, -1.55)}L${at(-0.75, 1.3)}ZM${at(1.35, 1.8)}L${at(1.42, -1.8)}L${at(1.12, -1.85)}L${at(0.75, 1.3)}Z`;
+  return `${head}${body}${arms ? raised : ''}`;
+};
+
 interface LightArtProps {
   /** Any text, for example a gig's id. Decides the lamps, their colours and where they point. */
   seed: string;
@@ -99,6 +131,9 @@ interface LightArtProps {
 /** A poster made of stage light, for gigs and clubs without a photo. Decoration only. */
 export const LightArt = ({ seed, width = 400, height = 500, className, moving }: LightArtProps) => {
   const id = useId();
+  const { room } = moodOf(seed);
+  // Too small to recognise anybody
+  const crowd = height >= 300 ? crowdFor(seed, width, height) : [];
 
   return (
     <svg
@@ -110,8 +145,8 @@ export const LightArt = ({ seed, width = 400, height = 500, className, moving }:
     >
       <defs>
         <linearGradient id={`${id}-room`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2a2180" />
-          <stop offset="1" stopColor="#120d38" />
+          <stop offset="0" stopColor={room[0]} />
+          <stop offset="1" stopColor={room[1]} />
         </linearGradient>
         {beamsFor(seed, width, height).map((beam, i) => (
           <linearGradient
@@ -139,6 +174,7 @@ export const LightArt = ({ seed, width = 400, height = 500, className, moving }:
           style={{ mixBlendMode: 'screen', transformOrigin: `${beam.from[0]}px ${beam.from[1]}px`, animationDelay: `${i * -2.3}s` }}
         />
       ))}
+      {crowd.length > 0 && <path d={crowd.map(figure).join('')} fill="#0c0730" fillOpacity="0.86" />}
     </svg>
   );
 };

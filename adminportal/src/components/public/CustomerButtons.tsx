@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ClubDetails, GigDetails } from './api';
 import { useCustomer } from './customer';
+import { Icon } from './Icon';
 import styles from './public.module.css';
 
 export const FollowButton = ({ club }: { club: Pick<ClubDetails, 'id' | 'name'> }) => {
@@ -15,7 +16,25 @@ export const FollowButton = ({ club }: { club: Pick<ClubDetails, 'id' | 'name'> 
       aria-label={following ? `Stop following ${club.name}` : `Follow ${club.name}`}
       onClick={() => toggle('club', club.id)}
     >
-      {following ? 'Following' : 'Follow'}
+      <Icon name="heart" filled={following} />{following ? 'Following' : 'Follow'}
+    </button>
+  );
+};
+
+/** The same on a card, as a heart. */
+export const FollowHeart = ({ club }: { club: Pick<ClubDetails, 'id' | 'name'> }) => {
+  const { has, toggle } = useCustomer();
+  const following = has('club', club.id);
+
+  return (
+    <button
+      type="button"
+      className={styles.heart}
+      aria-pressed={following}
+      aria-label={following ? `Stop following ${club.name}` : `Follow ${club.name}`}
+      onClick={() => toggle('club', club.id)}
+    >
+      <Icon name="heart" filled={following} />
     </button>
   );
 };
@@ -26,7 +45,7 @@ export const GoingButton = ({ gig }: { gig: Pick<GigDetails, 'id'> }) => {
 
   return (
     <button type="button" className={going ? `${styles.secondary} ${styles.chosen}` : styles.primary} aria-pressed={going} onClick={() => toggle('gig', gig.id)}>
-      {going ? 'You are going' : 'I am going'}
+      <Icon name={going ? 'check' : 'ticket'} />{going ? 'You are going' : 'I am going'}
     </button>
   );
 };
@@ -46,7 +65,7 @@ export const ShareButton = ({ name }: { name: string }) => {
     setCopied(true);
   };
 
-  return <button type="button" className={styles.secondary} onClick={() => void share()}>{copied ? 'Link copied' : 'Share'}</button>;
+  return <button type="button" className={styles.secondary} onClick={() => void share()}><Icon name="share" />{copied ? 'Link copied' : 'Share'}</button>;
 };
 
 const calendarText = (text: string) => text.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
@@ -77,5 +96,5 @@ export const CalendarButton = ({ gig }: { gig: GigDetails }) => {
     URL.revokeObjectURL(url);
   };
 
-  return <button type="button" className={styles.secondary} onClick={save}>Add to calendar</button>;
+  return <button type="button" className={styles.secondary} onClick={save}><Icon name="calendar" />Add to calendar</button>;
 };

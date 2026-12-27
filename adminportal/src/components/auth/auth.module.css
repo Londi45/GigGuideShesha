@@ -29,6 +29,7 @@
 }
 
 .art {
+  object-fit: cover;
   position: absolute;
   inset: 0;
   z-index: -2;
@@ -59,33 +60,6 @@
   align-items: center;
   min-width: 0;
   padding: 32px 24px;
-}
-
-.signIn {
-  display: grid;
-  gap: 16px;
-  width: 100%;
-  max-width: 400px;
-  margin: 0 auto;
-}
-
-.signIn h1 {
-  margin: 0 0 8px;
-  font-size: 34px;
-  line-height: 1.1;
-}
-
-.signIn p {
-  margin: 0;
-  color: var(--gg-muted);
-}
-
-.options {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin: -4px 0 24px;
 }
 
 /* The panel already names the app, so the forms do not repeat the logo. */

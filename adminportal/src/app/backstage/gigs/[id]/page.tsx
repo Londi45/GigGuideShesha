@@ -16,6 +16,7 @@ import {
 } from '@/components/backstage/night';
 import { AGES, DOOR, DRESS_CODES, GENDER, GENRES, ROLE, STATUS } from '@/components/backstage/options';
 import { Poster } from '@/components/backstage/Poster';
+import { PosterStudio } from '@/components/poster/PosterStudio';
 import styles from '@/components/backstage/backstage.module.css';
 import { URL_BACKSTAGE_GIG_PAGE, URL_BACKSTAGE_PAGE } from '@/routes';
 
@@ -60,6 +61,17 @@ const toValues = (form: GigForm) => ({
   capacity: Number(form.capacity),
   maleRatio: form.maleRatio,
   femaleRatio: 100 - form.maleRatio,
+});
+
+/** What the poster shows of the text that is being typed */
+const posterValues = (form: GigForm) => ({
+  name: form.name,
+  startDateTime: `${form.date}T${form.starts}:00`,
+  endDateTime: endOf(form),
+  lastEntryTime: toSeconds(form.lastEntry) ?? undefined,
+  genre: form.genre,
+  dressCode: form.dressCode,
+  ageRestriction: form.ageRestriction,
 });
 
 const whenOf = (form: GigForm) => (form.date ? `${longDay(`${form.date}T12:00:00`)}, ${form.starts}` : 'Pick a date');
@@ -115,7 +127,7 @@ export default function GigPage() {
     const part = ofGig(id);
     const [gig, artists, prices, specials, duties, door, members] = await Promise.all([
       api.get<Gig>('Event', id, GIG_PROPERTIES),
-      api.getAll<Artist>('Artist', 'id name setTime isHeadliner link', part),
+      api.getAll<Artist>('Artist', 'id name setTime isHeadliner link photo photoX photoY photoZoom', part),
       api.getAll<EntryType>('EntryType', 'id name price availableQuantity fromTime untilTime description', part),
       api.getAll<Special>('Discount', 'id discountType discountValue valueType validFrom validUntil description', part),
       api.getAll<Duty>('StaffAssignment', 'id person { id }', part),
@@ -138,7 +150,8 @@ export default function GigPage() {
   const [problem, setProblem] = useState<string>();
   const [statusProblem, setStatusProblem] = useState<string>();
   const picked = usePickedPicture();
-  const uploaded = useUploadedPicture(gig?.image);
+  const [pictureVersion, setPictureVersion] = useState(0);
+  const uploaded = useUploadedPicture(gig?.image, pictureVersion);
   const saved = useRef('');
 
   // Adding an artist loads the gig again: keep what is being typed in the rest of the page.
@@ -194,7 +207,10 @@ export default function GigPage() {
         router.replace(`${URL_BACKSTAGE_GIG_PAGE}/${savedId}`);
         return;
       }
-      if (picked.file) await api.uploadPicture('Event', savedId, 'Image', picked.file);
+      if (picked.file) {
+        await api.uploadPicture('Event', savedId, 'Image', picked.file);
+        setPictureVersion((version) => version + 1);
+      }
       picked.pick(undefined);
       await reload();
       setSaving(false);
@@ -202,6 +218,13 @@ export default function GigPage() {
       setProblem((failure as Error).message);
       setSaving(false);
     }
+  };
+
+  const setPicture = async (file: File) => {
+    await api.uploadPicture('Event', id, 'Image', file);
+    setPictureVersion((version) => version + 1);
+    picked.pick(undefined);
+    await reload();
   };
 
   const move = async (work: () => Promise<unknown>, leave?: boolean) => {
@@ -356,6 +379,20 @@ export default function GigPage() {
               </Section>
             )}
           </fieldset>
+        )}
+        {gig && data.artists && data.prices && (
+          <Section title="Poster" note="It makes itself from what you filled in here. Give the artists a photo and send it to everybody.">
+            <PosterStudio
+              gig={ready ? { ...gig, ...posterValues(form) } : gig}
+              clubId={clubId}
+              artists={data.artists}
+              prices={data.prices}
+              pictureId={gig.image}
+              locked={final}
+              onChanged={reload}
+              onPicture={setPicture}
+            />
+          </Section>
         )}
         {gig && data.door && data.door.length > 0 && (
           <Section title="At the door" note={`${data.door.filter((d) => d.action === DOOR.checkIn).length} came in, ${data.door.filter((d) => d.action === DOOR.checkOut).length} went out.`}>

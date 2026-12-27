@@ -6,6 +6,7 @@ import { Button, Skeleton } from 'antd';
 import { useLayoutSelection, PageWithLayout } from '@shesha-io/reactjs';
 import { LAYOUT_MODE, ACTIVE_HEADER, ACTIVE_FOOTER } from '@/app-constants/layout';
 import { AdminOnly } from '@/components/backstage/access';
+import { DemoData } from '@/components/home/DemoData';
 import { LineUp } from '@/components/home/LineUp';
 import { useHomeData } from '@/components/home/useHomeData';
 import styles from '@/components/home/home.module.css';
@@ -59,6 +60,7 @@ const HomeContent = () => {
             ? `Manage all ${data.clubs.totalCount} clubs`
             : 'Manage clubs'}
         </Link>
+        <DemoData onChanged={reload} />
       </aside>
     </div>
   );

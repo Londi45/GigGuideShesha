@@ -9,6 +9,7 @@ import { Mine, useCustomer } from '@/components/public/customer';
 import { shortDay } from '@/components/public/format';
 import { GigList } from '@/components/public/GigList';
 import { Loading, Notice } from '@/components/public/Notice';
+import { Section } from '@/components/public/Rail';
 import styles from '@/components/public/public.module.css';
 import { URL_CHANGE_PASSWORD, URL_MY_NIGHTS_PAGE, URL_SIGN_IN_PAGE } from '@/routes';
 
@@ -38,28 +39,25 @@ const Nights = ({ mine }: { mine: Mine }) => {
         <Notice key={gig.id}>{gig.name} at {gig.clubName} on {shortDay(gig.startDateTime)} has been cancelled.</Notice>
       ))}
 
-      <section className={styles.mine}>
-        <h2>You are going</h2>
+      <Section title="You are going">
         {data.going.length > 0
           ? <GigList gigs={data.going} />
           : <p>Nothing planned yet. <Link href="/gigs">Find a gig</Link> and tap &ldquo;I am going&rdquo;.</p>}
-      </section>
+      </Section>
 
-      <section className={styles.mine}>
-        <h2>At the clubs you follow</h2>
+      <Section title="At the clubs you follow">
         {data.fromClubs.length > 0 && <GigList gigs={data.fromClubs} />}
         {data.fromClubs.length === 0 && (
           <p>{clubIds.length > 0
             ? 'No other gigs at your clubs right now. New ones show up here.'
             : <>Follow a club, and its gigs show up here. <Link href="/clubs">Find a club</Link></>}</p>
         )}
-      </section>
+      </Section>
 
       {data.clubs.length > 0 && (
-        <section className={styles.mine}>
-          <h2>Your clubs</h2>
+        <Section title="Your clubs">
           <ClubList clubs={data.clubs} />
-        </section>
+        </Section>
       )}
     </>
   );

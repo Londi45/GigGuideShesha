@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 const STORED_AS = 'xDFcxiooPQxazdndDsdRSerWQPlincytLDCarcxVxv';
 const CHANGED = 'gg-session';
 
-interface Session {
+export interface Session {
   accessToken: string;
   expireInSeconds: number;
   expireOn: string;

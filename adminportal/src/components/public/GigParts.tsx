@@ -1,16 +1,45 @@
 import React from 'react';
-import { GigDetails } from './api';
+import { Picture } from '@/components/brand/Picture';
+import { StandIn } from '@/components/brand/StandIn';
+import { GigDetails, usePublicApi } from './api';
 import { clock, isOnNow, momentOf, money, shortDay, time } from './format';
+import { Icon, IconName } from './Icon';
 import styles from './public.module.css';
 
-export const LineUp = ({ artists }: { artists: GigDetails['lineUp'] }) => (
-  <ul className={styles.lineUp}>
-    {artists.map(({ name, setTime, isHeadliner, link }) => (
-      <li key={`${name}${setTime}`} className={isHeadliner ? styles.headliner : undefined}>
-        {link ? <a href={link} target="_blank" rel="noreferrer">{name}</a> : <span>{name}</span>}
-        {setTime && <time>{clock(setTime)}</time>}
-      </li>
+/** What to know, each with its icon. Leaves out what the club did not fill in. */
+export const FactList = ({ facts }: { facts: [icon: IconName, label: string, value?: string | false][] }) => (
+  <dl className={styles.facts}>
+    {facts.filter(([, , value]) => value).map(([icon, label, value]) => (
+      <div key={label}><Icon name={icon} /><dt>{label}</dt><dd>{value}</dd></div>
     ))}
+  </dl>
+);
+
+type LineUpArtist = GigDetails['lineUp'][number];
+
+const ArtistPhoto = ({ artist: { photoUrl, photoX, photoY }, number }: { artist: LineUpArtist; number: number }) => (
+  <Picture
+    src={usePublicApi().picture(photoUrl)}
+    fallback={<StandIn number={number} />}
+    loading="lazy"
+    style={{ objectPosition: `${(photoX ?? 0.5) * 100}% ${(photoY ?? 0.4) * 100}%` }}
+  />
+);
+
+export const LineUp = ({ artists }: { artists: LineUpArtist[] }) => (
+  <ul className={styles.lineUp}>
+    {artists.map((artist, i) => {
+      const { name, setTime, isHeadliner, link } = artist;
+      return (
+        <li key={`${name}${setTime}`} className={isHeadliner ? styles.headliner : undefined}>
+          <span className={styles.performer}>
+            <ArtistPhoto artist={artist} number={i} />
+            {link ? <a href={link} target="_blank" rel="noreferrer">{name}</a> : <span>{name}</span>}
+          </span>
+          {setTime && <time>{clock(setTime)}</time>}
+        </li>
+      );
+    })}
   </ul>
 );
 

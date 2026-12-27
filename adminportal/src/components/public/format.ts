@@ -5,8 +5,7 @@ const format = (value: string, options: Intl.DateTimeFormatOptions) =>
 
 export const dayNumber = (value: string) => format(value, { day: 'numeric' });
 
-export const weekdayAndMonth = (value: string) =>
-  `${format(value, { weekday: 'short' })} ${format(value, { month: 'short' })}`;
+export const monthShort = (value: string) => format(value, { month: 'short' });
 
 export const longDay = (value: string) => format(value, { weekday: 'long', day: 'numeric', month: 'long' });
 

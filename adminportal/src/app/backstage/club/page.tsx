@@ -2,6 +2,7 @@
 
 import React, { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { LightArt } from '@/components/brand/LightArt';
+import { Picture } from '@/components/brand/Picture';
 import { useMyClub } from '@/components/backstage/AccessContext';
 import { Member, useBackstageApi, useLoaded, useUploadedPicture } from '@/components/backstage/api';
 import {
@@ -186,12 +187,10 @@ export default function ClubPage() {
       <form onSubmit={save}>
         <fieldset disabled={!isOwner} className={styles.bare}>
           <section className={`${styles.headline} ${styles.clubFront}`}>
-            {coverPicture
-              ? <img src={coverPicture} alt="" />
-              : <LightArt seed={clubId} width={1440} height={640} moving />}
+            <Picture src={coverPicture} fallback={<LightArt seed={clubId} width={1440} height={640} moving />} />
             <div className={styles.headlineText}>
               <div className={styles.mark}>
-                {logoPicture ? <img src={logoPicture} alt="Your logo" /> : <LightArt seed={`${clubId}logo`} width={100} height={100} />}
+                <Picture src={logoPicture} alt="Your logo" fallback={<LightArt seed={`${clubId}logo`} width={100} height={100} />} />
               </div>
               <label className={styles.title}>
                 <span className={styles.hidden}>Name of the club</span>

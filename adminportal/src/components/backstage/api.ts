@@ -9,7 +9,18 @@ const EVERYTHING = '1000';
 export type EntityName = 'Club' | 'ClubMember' | 'Event' | 'Artist' | 'EntryType' | 'Discount' | 'StaffAssignment' | 'DoorEntry';
 
 /** Times of day are seconds since midnight, dates are local and without a time zone. */
-export interface Artist { id: string; name: string; setTime?: number; isHeadliner: boolean; link?: string }
+export interface Artist {
+  id: string;
+  name: string;
+  setTime?: number;
+  isHeadliner: boolean;
+  link?: string;
+  photo?: string;
+  /** The part of the photo that the poster shows */
+  photoX?: number;
+  photoY?: number;
+  photoZoom?: number;
+}
 
 export interface EntryType {
   id: string;
@@ -141,8 +152,11 @@ export const useLoaded = <T>(load: () => Promise<T>) => {
   return { data, error, reload };
 };
 
-/** Uploaded pictures need the user's sign-in, so an <img> cannot fetch them by itself. */
-export const useUploadedPicture = (fileId?: string) => {
+/**
+ * Uploaded pictures need the user's sign-in, so an <img> cannot fetch them by itself.
+ * A replaced picture keeps its id: pass another version to load it again.
+ */
+export const useUploadedPicture = (fileId?: string, version = 0) => {
   const http = useHttpClient();
   const [url, setUrl] = useState<string>();
 
@@ -163,7 +177,7 @@ export const useUploadedPicture = (fileId?: string) => {
       setUrl(undefined);
       if (made) URL.revokeObjectURL(made);
     };
-  }, [http, fileId]);
+  }, [http, fileId, version]);
 
   return url;
 };

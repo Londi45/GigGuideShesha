@@ -1,27 +1,18 @@
 import React from 'react';
 import Link from 'next/link';
 import { LightArt } from '@/components/brand/LightArt';
+import { Picture } from '@/components/brand/Picture';
 import { Gig, usePublicApi } from './api';
 import { useCustomer } from './customer';
-import { isOnNow, place, priceLine, shortDay, time } from './format';
+import { dayNumber, isOnNow, monthShort, place, priceLine, shortDay, time } from './format';
+import { Icon } from './Icon';
 import styles from './public.module.css';
 
-/** The name fills the poster: short names are set large, and the longest word must still fit on one line. */
-const nameSize = (name: string) => {
-  const longestWord = Math.max(...name.split(/\s+/).map((word) => word.length));
-  const byLength = name.length <= 12 ? 17 : name.length <= 24 ? 13 : 10;
-  return `${Math.min(byLength, 128 / longestWord).toFixed(1)}cqw`;
-};
+type WithPicture = Pick<Gig, 'id' | 'imageUrl'>;
 
-export const Poster = ({ gig, large }: { gig: Pick<Gig, 'id' | 'name' | 'imageUrl'>; large?: boolean }) => {
+export const GigPicture = ({ gig, wide }: { gig: WithPicture; wide?: boolean }) => {
   const picture = usePublicApi().picture(gig.imageUrl);
-
-  return (
-    <span className={`${styles.poster} ${large ? styles.posterLarge : ''}`}>
-      {picture ? <img src={picture} alt="" loading="lazy" /> : <LightArt seed={gig.id} />}
-      <span className={styles.posterName} style={{ fontSize: nameSize(gig.name) }}>{gig.name}</span>
-    </span>
-  );
+  return <Picture src={picture} loading="lazy" fallback={<LightArt seed={gig.id} width={wide ? 900 : 500} height={wide ? 620 : 400} />} />;
 };
 
 /** Tonight, Tomorrow or the date. */
@@ -34,62 +25,96 @@ const dayOf = (gig: Gig) => {
 };
 
 const when = (gig: Gig) =>
-  isOnNow(gig) ? `On now, until ${time(gig.endDateTime)}` : `${dayOf(gig)}, ${time(gig.startDateTime)}`;
+  isOnNow(gig) ? `Until ${time(gig.endDateTime)}` : `${dayOf(gig)}, ${time(gig.startDateTime)}`;
 
 const artistsLine = ({ artists }: Gig) =>
   artists.length > 3 ? `${artists.slice(0, 3).join(', ')} and more` : artists.join(', ');
 
-const GigCard = ({ gig, hideClub }: { gig: Gig; hideClub?: boolean }) => {
-  const where = [!hideClub && gig.clubName, !hideClub && (gig.suburb || gig.town)].filter(Boolean).join(', ');
+const goingLine = (going: number) => `${going.toLocaleString('en-ZA')} going`;
+
+/** The date as a leaf from a calendar, or that it is happening now. */
+const Leaf = ({ gig }: { gig: Gig }) =>
+  isOnNow(gig)
+    ? <span className={styles.liveBadge}>On now</span>
+    : <span className={styles.leaf} aria-hidden="true"><b>{dayNumber(gig.startDateTime)}</b>{monthShort(gig.startDateTime)}</span>;
+
+/** "now" says that it is on now, for a card without a leaf. */
+const Facts = ({ gig, hideClub, now }: { gig: Gig; hideClub?: boolean; now?: boolean }) => (
+  <>
+    <span className={now ? styles.liveWords : styles.cardWhen}>{now ? `On now, until ${time(gig.endDateTime)}` : when(gig)}</span>
+    <strong className={styles.cardName}>{gig.name}</strong>
+    {gig.artists.length > 0 && <span className={styles.cardArtists}>{artistsLine(gig)}</span>}
+    {!hideClub && (
+      <span className={styles.cardPlace}>
+        <Icon name="near" size={16} />
+        <span>{[gig.clubName, gig.suburb || gig.town].filter(Boolean).join(', ')}{gig.distanceKm != null && `, ${gig.distanceKm} km away`}</span>
+      </span>
+    )}
+  </>
+);
+
+const Extras = ({ gig }: { gig: Gig }) => {
+  const mine = useCustomer().has('gig', gig.id);
   const price = priceLine(gig);
-  const going = useCustomer().has('gig', gig.id);
+  if (!price && !mine && !gig.going) return null;
 
   return (
-    <li>
-      <Link href={`/gigs/${gig.id}`} className={styles.card}>
-        <Poster gig={gig} />
-        <span className={styles.cardLine}>
-          <strong className={isOnNow(gig) ? styles.live : undefined}>{when(gig)}</strong>
-          {price && <span>{price}</span>}
-        </span>
-        {gig.artists.length > 0 && <span className={styles.cardArtists}>{artistsLine(gig)}</span>}
-        {where && <span className={styles.cardClub}>{where}</span>}
-        <span className={styles.cardLine}>
-          {gig.genre && <span className={styles.muted}>{gig.genre}</span>}
-          {going && <span className={styles.goingMark}>You are going</span>}
-          {gig.distanceKm != null && <span className={styles.cardDistance}>{gig.distanceKm} km away</span>}
-        </span>
-      </Link>
-    </li>
+    <span className={styles.cardFoot}>
+      {price && <b>{price}</b>}
+      {mine && <span className={styles.goingMark}><Icon name="check" size={16} />You are going</span>}
+      {!mine && gig.going > 0 && <span>{goingLine(gig.going)}</span>}
+    </span>
   );
 };
 
-/** Gigs as a wall of posters. */
+const GigCard = ({ gig, hideClub }: { gig: Gig; hideClub?: boolean }) => (
+  <li>
+    <Link href={`/gigs/${gig.id}`} className={styles.card}>
+      <span className={styles.picture}><GigPicture gig={gig} /><Leaf gig={gig} /></span>
+      <span className={styles.cardText}><Facts gig={gig} hideClub={hideClub} /><Extras gig={gig} /></span>
+    </Link>
+  </li>
+);
+
 export const GigList = ({ gigs, hideClub }: { gigs: Gig[]; hideClub?: boolean }) => (
-  <ul className={styles.posters}>
+  <ul className={styles.cards}>
     {gigs.map((gig) => <GigCard key={gig.id} gig={gig} hideClub={hideClub} />)}
   </ul>
 );
 
-/** The next gig, across the whole page. */
-export const NextGig = ({ gig }: { gig: Gig }) => {
-  const picture = usePublicApi().picture(gig.imageUrl);
-
-  return (
-    <section className={styles.next}>
-      {picture
-        ? <img className={styles.nextArt} src={picture} alt="" />
-        : <LightArt seed={gig.id} width={1440} height={620} className={styles.nextArt} moving />}
-      <div className={styles.nextText}>
-        <h2><Link href={`/gigs/${gig.id}`}>{gig.name}</Link></h2>
-        {gig.artists.length > 0 && <p className={styles.nextArtists}>{artistsLine(gig)}</p>}
-        <p>
-          <strong className={isOnNow(gig) ? styles.live : undefined}>{when(gig)}</strong>
-          <span>{[gig.clubName, place(gig)].filter(Boolean).join(', ')}</span>
-          {priceLine(gig) && <span>{priceLine(gig)}</span>}
-        </p>
-        <Link href={`/gigs/${gig.id}`} className={styles.primary}>See the gig</Link>
-      </div>
-    </section>
-  );
-};
+/** The first gigs: the next one large, the others beside it. */
+export const Spotlight = ({ gigs: [first, ...others] }: { gigs: Gig[] }) => (
+  <section className={`${styles.spotlight} ${others.length === 0 ? styles.alone : ''}`}>
+    <h2 className={styles.hidden}>Up next</h2>
+    <Link href={`/gigs/${first.id}`} className={styles.star}>
+      <GigPicture gig={first} wide />
+      <Leaf gig={first} />
+      <span className={styles.starText}>
+        <span>{when(first)}</span>
+        <strong>{first.name}</strong>
+        {first.artists.length > 0 && <span>{artistsLine(first)}</span>}
+        <span>{[first.clubName, place(first)].filter(Boolean).join(', ')}</span>
+        <span className={styles.starFoot}>
+          <span className={styles.light}>See the gig<Icon name="right" size={20} /></span>
+          {priceLine(first) && <b>{priceLine(first)}</b>}
+          {first.going > 0 && <span>{goingLine(first.going)}</span>}
+        </span>
+      </span>
+    </Link>
+    {others.length > 0 && (
+      <ul className={styles.beside}>
+        {others.map((gig) => (
+          <li key={gig.id}>
+            <Link href={`/gigs/${gig.id}`} className={styles.row}>
+              <span className={styles.rowPicture}><GigPicture gig={gig} /></span>
+              <span className={styles.cardText}>
+                <Facts gig={gig} now={isOnNow(gig)} />
+                <Extras gig={gig} />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+);

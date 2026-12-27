@@ -1,5 +1,6 @@
 import React from 'react';
 import { LightArt } from '@/components/brand/LightArt';
+import { Picture } from '@/components/brand/Picture';
 import styles from './backstage.module.css';
 
 interface PosterProps {
@@ -20,7 +21,7 @@ const nameSize = (name: string) => {
 /** The gig as customers see it. It changes while the club types. */
 export const Poster = ({ seed, name, picture, when, price }: PosterProps) => (
   <div className={styles.poster}>
-    {picture ? <img src={picture} alt="" /> : <LightArt seed={seed} moving />}
+    <Picture src={picture} fallback={<LightArt seed={seed} moving />} />
     <div className={styles.posterText}>
       <p className={styles.posterName} style={{ fontSize: nameSize(name) }}>{name || 'Your next night'}</p>
       <p>{when}</p>

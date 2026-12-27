@@ -3,6 +3,7 @@
 import React, { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { LightArt } from '@/components/brand/LightArt';
+import { Picture } from '@/components/brand/Picture';
 import { useMyClub } from '@/components/backstage/AccessContext';
 import { GIG_PROPERTIES, Gig, useBackstageApi, useLoaded, useUploadedPicture } from '@/components/backstage/api';
 import {
@@ -25,9 +26,7 @@ const LISTS = [
 const Art = ({ gig, wide }: { gig: Gig; wide?: boolean }) => {
   const uploaded = useUploadedPicture(gig.image);
   const picture = uploaded ?? gig.imageUrl;
-  return picture
-    ? <img src={picture} alt="" />
-    : <LightArt seed={gig.id} width={wide ? 1440 : 720} height={wide ? 640 : 160} moving={wide} />;
+  return <Picture src={picture} fallback={<LightArt seed={gig.id} width={wide ? 1440 : 720} height={wide ? 640 : 160} moving={wide} />} />;
 };
 
 /** The night that needs attention first: running now, or the next one. */

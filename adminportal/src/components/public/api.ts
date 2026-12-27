@@ -1,8 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { clearSession, readToken, saveSession } from './session';
+import { clearSession, readToken, Session } from './session';
 
 const SERVICE = '/api/services/GigGuide';
 const AUTHENTICATE = '/api/TokenAuth/Authenticate';
+const PROVIDERS = '/api/TokenAuth/GetExternalAuthenticationProviders';
+const AUTHENTICATE_EXTERNAL = '/api/TokenAuth/ExternalAuthenticate';
+const GOOGLE = 'Google';
 
 /** Customer pages run without Shesha, so they get the backend's address from here. */
 export const BackendUrlContext = createContext('');
@@ -21,6 +24,8 @@ export interface Gig {
   soldOut: boolean;
   /** Headliners first */
   artists: string[];
+  /** How many customers say they are going */
+  going: number;
   clubId: string;
   clubName: string;
   suburb?: string;
@@ -40,9 +45,7 @@ export interface GigDetails extends Gig {
   capacity?: number;
   /** Only once the gig has started */
   guestsInside?: number;
-  /** How many customers say they are going */
-  going: number;
-  lineUp: { name: string; setTime?: string; isHeadliner: boolean; link?: string }[];
+  lineUp: { name: string; setTime?: string; isHeadliner: boolean; link?: string; photoUrl?: string; photoX?: number; photoY?: number }[];
   entryTypes: { name: string; description?: string; price: number; soldOut: boolean; fromTime?: string; untilTime?: string }[];
   discounts: {
     name: string;
@@ -61,6 +64,7 @@ export interface Club {
   town?: string;
   province?: string;
   logoUrl?: string;
+  coverImageUrl?: string;
   latitude?: number;
   longitude?: number;
   distanceKm?: number;
@@ -73,7 +77,6 @@ export interface ClubDetails extends Club {
   email?: string;
   phone?: string;
   website?: string;
-  coverImageUrl?: string;
   openingTime?: string;
   closingTime?: string;
   dressCode?: string;
@@ -83,6 +86,11 @@ export interface ClubDetails extends Club {
   instagramLink?: string;
   twitterLink?: string;
   tiktokLink?: string;
+}
+
+export interface GenreCount {
+  genre: number;
+  gigs: number;
 }
 
 export interface Page<T> {
@@ -138,7 +146,19 @@ export const usePublicApi = () => {
       },
       post: <T>(path: string, data: object) => send<T>(path, json(data)),
       authenticate: (userNameOrEmailAddress: string, password: string) =>
-        request<Parameters<typeof saveSession>[0]>(AUTHENTICATE, json({ userNameOrEmailAddress, password })),
+        request<Session & { requiredChangePassword: boolean }>(AUTHENTICATE, json({ userNameOrEmailAddress, password })),
+
+      /** Empty while signing in with Google is switched off. */
+      googleClientId: async () =>
+        (await request<{ name: string; clientId: string }[]>(PROVIDERS)).find(({ name }) => name === GOOGLE)?.clientId,
+
+      authenticateWithGoogle: async (providerKey: string, providerAccessCode: string): Promise<Session> => {
+        const { accessToken, expireInSeconds } = await request<Omit<Session, 'expireOn'>>(
+          AUTHENTICATE_EXTERNAL, json({ authProvider: GOOGLE, providerKey, providerAccessCode })
+        );
+        return { accessToken, expireInSeconds, expireOn: new Date(Date.now() + expireInSeconds * 1000).toISOString() };
+      },
+
       /** Uploaded pictures come from the backend, other pictures are full web addresses. */
       picture: (url?: string) => (url?.startsWith('/') ? `${backendUrl}${url}` : url),
     };

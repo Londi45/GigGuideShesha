@@ -177,3 +177,59 @@
     text-align: left;
   }
 }
+
+.demo {
+  display: grid;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.demo p {
+  margin: 0;
+  color: var(--gg-muted);
+}
+
+.demoButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.logins {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--gg-ground);
+}
+
+.demo .logins p {
+  color: inherit;
+}
+
+.logins dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.logins dt {
+  font-weight: 600;
+}
+
+.logins dd {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--gg-muted);
+}
+
+.logins code {
+  color: var(--gg-ink);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.logins .password {
+  white-space: nowrap;
+}
