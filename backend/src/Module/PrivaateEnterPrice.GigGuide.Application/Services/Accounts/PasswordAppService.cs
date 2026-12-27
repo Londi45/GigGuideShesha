@@ -23,7 +23,9 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Accounts
             _logInManager = logInManager;
         }
 
-        public async Task ChangeAsync(ChangePasswordInput input)
+        /// <summary>Ends every sign-in of this person, so the page signs in again with the new password.</summary>
+        /// <returns>The name to sign in with</returns>
+        public async Task<string> ChangeAsync(ChangePasswordInput input)
         {
             input.Check();
 
@@ -40,6 +42,7 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Accounts
                 throw new UserFriendlyException(string.Join(" ", result.Errors.Select(e => e.Description)));
 
             user.RequireChangePassword = false;
+            return userName;
         }
     }
 }

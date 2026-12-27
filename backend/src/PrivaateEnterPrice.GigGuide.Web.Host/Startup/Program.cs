@@ -13,8 +13,8 @@ namespace PrivaateEnterPrice.GigGuide.Web.Host.Startup
         public static IWebHost BuildWebHost(string[] args)
         {
             return WebHost.CreateDefaultBuilder(args)
-                .CaptureStartupErrors(true)
-                .UseSetting("detailedErrors", "true")
+                // Only shown in the browser on a developer's computer. Elsewhere they are in the log.
+                .CaptureStartupErrors(false)
                 .UseStartup<Startup>()
                 .Build();
         }

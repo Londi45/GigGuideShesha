@@ -1,21 +1,12 @@
 using Hangfire.Dashboard;
-using Shesha.Authentication.JwtBearer;
 
 namespace PrivaateEnterPrice.GigGuide.Hangfire
 {
     /// <summary>
-    /// Hangfire authorization filter: This should be obsolete since Shesha comes with Hangfire Authorization inbuilt
+    /// The jobs can only be seen on the developer's own computer: DeveloperPages closes the address everywhere else.
+    /// Shesha's own check reads the user name from a cookie without checking who made that cookie.
     /// </summary>
-    public class HangfireAuthorizationFilter : IDashboardAuthorizationFilter
+    public class HangfireAuthorizationFilter : LocalRequestsOnlyAuthorizationFilter
     {
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="context"></param>
-        /// <returns></returns>
-        public bool Authorize(DashboardContext context)
-        {
-            return context.GetHttpContext().GetUsernameFromJwtToken()?.Trim().ToLower() == "admin";
-        }
     }
 }

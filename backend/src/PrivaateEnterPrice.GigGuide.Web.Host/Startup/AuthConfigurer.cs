@@ -7,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Abp.Runtime.Security;
+using PrivaateEnterPrice.GigGuide.Common.Authorization;
 using Shesha;
 
 namespace PrivaateEnterPrice.GigGuide.Web.Host.Startup
@@ -51,7 +52,8 @@ namespace PrivaateEnterPrice.GigGuide.Web.Host.Startup
 
                     options.Events = new JwtBearerEvents
                     {
-                        OnMessageReceived = QueryStringTokenResolver
+                        OnMessageReceived = QueryStringTokenResolver,
+                        OnTokenValidated = TokenGuard.CheckAsync
                     };
                 });
             }

@@ -18,7 +18,6 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Pictures
     /// </summary>
     public class PictureDownloader : ISingletonDependency
     {
-        private const int MostBytes = 10 * 1024 * 1024;
         private const int MostRedirects = 3;
 
         private static readonly HttpClient Client = new(new SocketsHttpHandler
@@ -31,7 +30,7 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Pictures
         })
         {
             Timeout = TimeSpan.FromSeconds(30),
-            MaxResponseContentBufferSize = MostBytes,
+            MaxResponseContentBufferSize = PictureFormat.MostBytes,
             DefaultRequestHeaders = { { "User-Agent", "GigGuide/1.0" }, { "Accept", "image/jpeg,image/png,image/webp" } }
         };
 
@@ -49,7 +48,7 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Pictures
                 return null;
 
             var content = await response.Content.ReadAsByteArrayAsync();
-            return ExtensionOf(content) is { } extension ? new DownloadedPicture(content, extension) : null;
+            return PictureFormat.ExtensionOf(content) is { } extension ? new DownloadedPicture(content, extension) : null;
         }
 
         private static async ValueTask<Stream> ConnectAsync(SocketsHttpConnectionContext context, CancellationToken cancellation)
@@ -92,16 +91,6 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Pictures
                 198 => part[1] is not (18 or 19),
                 _ => true
             };
-        }
-
-        /// <summary>Looks at the first bytes. What the other website calls the file proves nothing.</summary>
-        private static string? ExtensionOf(ReadOnlySpan<byte> content)
-        {
-            if (content.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF]))
-                return ".jpg";
-            if (content.StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]))
-                return ".png";
-            return content.Length > 12 && content.StartsWith("RIFF"u8) && content[8..].StartsWith("WEBP"u8) ? ".webp" : null;
         }
     }
 }

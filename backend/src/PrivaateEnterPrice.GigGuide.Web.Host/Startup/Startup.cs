@@ -1,6 +1,7 @@
-using Abp.AspNetCore;
+﻿using Abp.AspNetCore;
 using Abp.AspNetCore.SignalR.Hubs;
 using Abp.Castle.Logging.Log4Net;
+using Abp.Dependency;
 using Abp.PlugIns;
 using Castle.Facilities.Logging;
 using ElmahCore;
@@ -59,16 +60,17 @@ namespace PrivaateEnterPrice.GigGuide.Web.Host.Startup
 
 		public IServiceProvider ConfigureServices(IServiceCollection services)
 		{
+			LiveServerChecks.CheckSettings(_hostEnvironment, _appConfiguration);
+
 			services.Configure<IISServerOptions>(options =>
 			{
 				options.AllowSynchronousIO = true;
 			});
 
-			services.AddElmah<XmlFileErrorLog>(options =>
+			services.AddElmah<SafeErrorLog>(options =>
 			{
 				options.Path = @"elmah";
 				options.LogPath = Path.Combine(_hostEnvironment.ContentRootPath, "App_Data", "ElmahLogs");
-				//options.CheckPermissionAction = context => context.User.Identity.IsAuthenticated; //note: looks like we have to use cookies for it
 				options.Filters.Add(new ElmahFilter());
 			});
 
@@ -96,6 +98,7 @@ namespace PrivaateEnterPrice.GigGuide.Web.Host.Startup
 			services.AddSignalR();
 
 			services.AddCors();
+			services.AddRequestLimits(_appConfiguration);
 			
 			AddApiVersioning(services);
 
@@ -162,6 +165,10 @@ namespace PrivaateEnterPrice.GigGuide.Web.Host.Startup
 				await next();
 			});
 
+			if (!_hostEnvironment.IsDevelopment())
+				app.UseHsts();
+			app.CloseDeveloperPages(_hostEnvironment);
+
 			app.UseSheshaElmah();
 
 			// note: already registered in the ABP
@@ -173,7 +180,8 @@ namespace PrivaateEnterPrice.GigGuide.Web.Host.Startup
 			{
 				options.UseAbpRequestLocalization = false;
 			}); // Initializes ABP framework.​
-				//app.UseCors(_defaultCorsPolicyName); // Enable CORS!
+			LiveServerChecks.CheckAccounts(_hostEnvironment, _appConfiguration, IocManager.Instance);
+
 				// global cors policy
 			var corsOrigins = _appConfiguration["App:CorsOrigins"]?
 				.Split(",", StringSplitOptions.RemoveEmptyEntries)
@@ -185,6 +193,7 @@ namespace PrivaateEnterPrice.GigGuide.Web.Host.Startup
 				.AllowAnyHeader()
 				.WithOrigins(corsOrigins)
 				.AllowCredentials());
+			app.UseRateLimiter();
 			app.UseStaticFiles();
 
 			app.UseAuthentication();
@@ -224,7 +233,7 @@ namespace PrivaateEnterPrice.GigGuide.Web.Host.Startup
 					Authorization = new[] { new HangfireAuthorizationFilter() }
 				});
 			app.UseMiddleware<GraphQLMiddleware>();
-			if (!_hostEnvironment.IsProduction())
+			if (_hostEnvironment.IsDevelopment())
 			{
 				app.UseGraphQLPlayground(); //to explorer API navigate https://*DOMAIN*/ui/playground
 			}
