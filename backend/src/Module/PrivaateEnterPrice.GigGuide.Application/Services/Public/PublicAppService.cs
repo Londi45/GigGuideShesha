@@ -74,6 +74,17 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public
             return new PublicPage<PublicGigDto> { TotalCount = totalCount, Items = await ToGigsAsync(gigs) };
         }
 
+        /// <summary>How many gigs there are of each kind of music. Kinds without gigs are left out.</summary>
+        public async Task<List<PublicGenreDto>> GetGenresAsync()
+        {
+            using var _ = _access.RunAsSystem();
+            return await VisibleGigs()
+                .Where(e => e.Genre != null)
+                .GroupBy(e => e.Genre)
+                .Select(g => new PublicGenreDto { Genre = g.Key!.Value, Gigs = g.Count() })
+                .ToListAsync();
+        }
+
         /// <summary>
         /// Gigs around a place, nearest first. Only gigs at clubs with a map position can be found.
         /// The customer's location is used for this one search and is not saved.
@@ -153,7 +164,10 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public
                     Name = a.Name,
                     SetTime = a.SetTime,
                     IsHeadliner = a.IsHeadliner,
-                    Link = a.Link
+                    Link = a.Link,
+                    PhotoUrl = a.Photo != null ? $"{ImagePath}/GetArtistPhoto?id={a.Id}" : null,
+                    PhotoX = a.PhotoX,
+                    PhotoY = a.PhotoY
                 }).ToList(),
                 EntryTypes = entryTypes.Select(t => new PublicEntryTypeDto
                 {
@@ -220,7 +234,6 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public
                 Email = club.Email,
                 Phone = club.Phone,
                 Website = club.Website,
-                CoverImageUrl = club.CoverImage != null ? $"{ImagePath}/GetClubCover?id={club.Id}" : club.CoverImageUrl,
                 OpeningTime = club.OpeningTime,
                 ClosingTime = club.ClosingTime,
                 DressCode = Label(club.DressCode),
@@ -278,6 +291,13 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public
             return await PictureAsync((await VisibleGigs().FirstOrDefaultAsync(e => e.Id == id))?.Image);
         }
 
+        public async Task<IActionResult> GetArtistPhotoAsync(Guid id)
+        {
+            using var _ = _access.RunAsSystem();
+            var artist = await _artistRepository.GetAll().FirstOrDefaultAsync(a => a.Id == id && VisibleGigs().Any(e => e.Id == a.Event.Id));
+            return await PictureAsync(artist?.Photo);
+        }
+
         public async Task<IActionResult> GetClubLogoAsync(Guid id)
         {
             using var _ = _access.RunAsSystem();
@@ -327,6 +347,15 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public
 
         private IQueryable<Club> VisibleClubs() => _clubRepository.GetAll().Where(c => c.IsActive);
 
+        /// <summary>How many customers say they are going to each of these events.</summary>
+        private async Task<Dictionary<Guid, int>> CountGoingAsync(List<Guid> ids) =>
+            (await _plannedRepository.GetAll()
+                .Where(p => ids.Contains(p.Event.Id))
+                .GroupBy(p => p.Event.Id)
+                .Select(g => new { g.Key, Count = g.Count() })
+                .ToListAsync())
+            .ToDictionary(x => x.Key, x => x.Count);
+
         private async Task<List<PublicGigDto>> ToGigsAsync(List<Event> gigs)
         {
             var ids = gigs.Select(e => e.Id).ToList();
@@ -337,10 +366,11 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public
                 .ToLookup(t => t.Event.Id);
             var artists = (await _artistRepository.GetAll().Where(a => ids.Contains(a.Event.Id)).ToListAsync())
                 .ToLookup(a => a.Event.Id);
+            var going = await CountGoingAsync(ids);
 
             return gigs.Select(gig =>
             {
-                var dto = new PublicGigDto();
+                var dto = new PublicGigDto { Going = going.GetValueOrDefault(gig.Id) };
                 Fill(dto, gig, entryTypes[gig.Id].ToList(), artists[gig.Id]);
                 return dto;
             }).ToList();
@@ -385,6 +415,7 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public
             dto.Town = club.Address?.Town;
             dto.Province = Label(club.Province);
             dto.LogoUrl = club.Logo != null ? $"{ImagePath}/GetClubLogo?id={club.Id}" : club.LogoUrl;
+            dto.CoverImageUrl = club.CoverImage != null ? $"{ImagePath}/GetClubCover?id={club.Id}" : club.CoverImageUrl;
             dto.Latitude = club.Address?.Latitude;
             dto.Longitude = club.Address?.Longitude;
             return dto;

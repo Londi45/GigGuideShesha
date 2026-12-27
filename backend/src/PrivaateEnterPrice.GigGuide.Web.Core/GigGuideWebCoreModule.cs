@@ -5,9 +5,11 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using PrivaateEnterPrice.GigGuide.Application;
+using PrivaateEnterPrice.GigGuide.Application.Services.Accounts;
 using PrivaateEnterPrice.GigGuide.Common.Authorization;
 using PrivaateEnterPrice.GigGuide.Domain;
 using Shesha;
+using Shesha.Authentication.External;
 using Shesha.Authentication.JwtBearer;
 using Shesha.Authorization;
 using Shesha.Configuration;
@@ -61,6 +63,18 @@ namespace PrivaateEnterPrice.GigGuide
             //config.UsePostgreSql();
 
             ConfigureTokenAuth();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public override void PostInitialize()
+        {
+            // The front end shows the Google button when this provider is in the list
+            var clientId = _appConfiguration["Authentication:Google:ClientId"];
+            if (!string.IsNullOrWhiteSpace(clientId))
+                IocManager.Resolve<IExternalAuthConfiguration>().Providers.Add(
+                    new ExternalLoginProviderInfo(GoogleAuthProviderApi.Name, clientId, "", typeof(GoogleAuthProviderApi)));
         }
 
         private void ConfigureTokenAuth()

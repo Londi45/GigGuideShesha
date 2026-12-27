@@ -1,3 +1,4 @@
+using PrivaateEnterPrice.GigGuide.Domain.Domain;
 using System;
 using System.Collections.Generic;
 
@@ -9,6 +10,12 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public.Dtos
     {
         public int TotalCount { get; set; }
         public List<T> Items { get; set; } = [];
+    }
+
+    public class PublicGenreDto
+    {
+        public RefListMusicGenre Genre { get; set; }
+        public int Gigs { get; set; }
     }
 
     public class PublicGigDto
@@ -32,6 +39,9 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public.Dtos
 
         /// <summary>The names of who performs, headliners first.</summary>
         public List<string> Artists { get; set; } = [];
+
+        /// <summary>How many customers say they are going. Never who.</summary>
+        public int Going { get; set; }
 
         public Guid ClubId { get; set; }
         public string? ClubName { get; set; }
@@ -59,9 +69,6 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public.Dtos
         /// <summary>How many people are inside. Empty until the event starts.</summary>
         public int? GuestsInside { get; set; }
 
-        /// <summary>How many customers say they are going. Never who.</summary>
-        public int Going { get; set; }
-
         public List<PublicArtistDto> LineUp { get; set; } = [];
         public List<PublicEntryTypeDto> EntryTypes { get; set; } = [];
         public List<PublicDiscountDto> Discounts { get; set; } = [];
@@ -73,6 +80,11 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public.Dtos
         public TimeSpan? SetTime { get; set; }
         public bool IsHeadliner { get; set; }
         public string? Link { get; set; }
+        public string? PhotoUrl { get; set; }
+
+        /// <summary>The middle of the part of the photo that matters, from 0 to 1.</summary>
+        public decimal? PhotoX { get; set; }
+        public decimal? PhotoY { get; set; }
     }
 
     public class PublicEntryTypeDto
@@ -103,6 +115,7 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public.Dtos
         public string? Town { get; set; }
         public string? Province { get; set; }
         public string? LogoUrl { get; set; }
+        public string? CoverImageUrl { get; set; }
         public decimal? Latitude { get; set; }
         public decimal? Longitude { get; set; }
 
@@ -120,7 +133,6 @@ namespace PrivaateEnterPrice.GigGuide.Application.Services.Public.Dtos
         public string? Email { get; set; }
         public string? Phone { get; set; }
         public string? Website { get; set; }
-        public string? CoverImageUrl { get; set; }
         public TimeSpan? OpeningTime { get; set; }
         public TimeSpan? ClosingTime { get; set; }
         public string? DressCode { get; set; }

@@ -25,6 +25,7 @@
   <!-- Forms exported from Configuration Studio. Shesha imports each package once, at start-up, in date order. -->
   <ItemGroup>
     <EmbeddedResource Include="ConfigMigrations\*.shaconfig" />
+    <EmbeddedResource Include="Services\Demo\Pictures\*.jpg" />
   </ItemGroup>
 
   <ItemGroup>

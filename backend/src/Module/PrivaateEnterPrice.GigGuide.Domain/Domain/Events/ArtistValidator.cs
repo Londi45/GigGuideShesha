@@ -17,6 +17,10 @@ namespace PrivaateEnterPrice.GigGuide.Domain.Domain
                 .WithMessage("The set time must be between the start and the end of the event.");
 
             RuleFor(x => x.Link).MustBeWebAddress("artist's link");
+
+            RuleFor(x => x.PhotoX).InclusiveBetween(0, 1);
+            RuleFor(x => x.PhotoY).InclusiveBetween(0, 1);
+            RuleFor(x => x.PhotoZoom).InclusiveBetween(0.3m, 4);
         }
     }
 }

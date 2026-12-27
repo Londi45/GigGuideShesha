@@ -90,6 +90,11 @@ namespace PrivaateEnterPrice.GigGuide.Application.EventHandlers
                 session.Query<Event>().Where(e => e.Image.Id == id).Select(e => e.Club.Id).ToList());
             foreach (var clubId in eventClubIds)
                 CheckMember(clubId);
+
+            var artistClubIds = _sessionProvider.QueryStored(session =>
+                session.Query<Artist>().Where(a => a.Photo.Id == id).Select(a => a.Event.Club.Id).ToList());
+            foreach (var clubId in artistClubIds)
+                CheckMember(clubId);
         }
 
         public void HandleEvent(EntityChangingEventData<ClubMember> change)
